@@ -1,0 +1,1733 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Operação PMES 2026</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:#0a0f0a;color:#e8e8e0;min-height:100vh;overflow-x:hidden}
+  :root{
+    --green:#1a4a1a;--green-bright:#2d7a2d;--green-neon:#4aff4a;
+    --gold:#c9a227;--gold-light:#f0c040;
+    --gray-dark:#1c1c1c;--gray:#2a2a2a;--gray-light:#3a3a3a;
+    --white:#e8e8e0;--white-dim:#a0a09a;
+    --danger:#cc3333;--warning:#cc7700;--success:#22aa44;
+    --blue:#2255cc;--blue-light:#4488ff;
+  }
+  .hidden{display:none!important}
+  .screen{display:none;min-height:100vh;padding-bottom:80px}
+  .screen.active{display:block}
+  
+  /* NAV */
+  .nav{position:fixed;bottom:0;left:0;right:0;background:#0d150d;border-top:1px solid #2d3d2d;display:flex;z-index:100;padding:6px 0 env(safe-area-inset-bottom,6px)}
+  .nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;background:none;border:none;color:var(--white-dim);cursor:pointer;font-size:9px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;transition:.2s}
+  .nav-btn.active{color:var(--green-neon)}
+  .nav-btn span{font-size:20px}
+  
+  /* HEADER */
+  .header{background:linear-gradient(180deg,#0d1f0d 0%,#0a150a 100%);border-bottom:1px solid #2d4a2d;padding:16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:50}
+  .header h1{font-size:14px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--gold)}
+  .header-back{background:none;border:none;color:var(--white-dim);cursor:pointer;font-size:22px;padding:4px}
+  
+  /* XP BAR */
+  .xp-bar-wrap{height:6px;background:#1a2a1a;border-radius:3px;overflow:hidden;margin:4px 0}
+  .xp-bar{height:100%;background:linear-gradient(90deg,#2d7a2d,#4aff4a);border-radius:3px;transition:width .5s}
+  
+  /* CARDS */
+  .card{background:var(--gray-dark);border:1px solid #2d3d2d;border-radius:12px;padding:16px;margin:0 0 12px}
+  .card-gold{border-color:var(--gold);box-shadow:0 0 20px rgba(201,162,39,.15)}
+  .card-green{border-color:var(--green-bright)}
+  
+  /* DASHBOARD */
+  .dash-hero{background:linear-gradient(135deg,#0d2a0d,#1a3a1a);border:1px solid #3a5a3a;border-radius:16px;padding:20px;margin:16px;position:relative;overflow:hidden}
+  .dash-hero::before{content:'';position:absolute;top:-30px;right:-30px;width:100px;height:100px;background:radial-gradient(circle,rgba(74,255,74,.1),transparent);border-radius:50%}
+  .level-badge{display:inline-flex;align-items:center;gap:8px;background:#0a1a0a;border:1px solid var(--gold);border-radius:20px;padding:4px 12px;margin-bottom:12px}
+  .level-badge .rank{font-size:11px;color:var(--gold);font-weight:700;letter-spacing:1px;text-transform:uppercase}
+  .player-name{font-size:22px;font-weight:800;color:var(--white);margin-bottom:4px}
+  .stat-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .stat-item{background:#0a150a;border:1px solid #2d3d2d;border-radius:8px;padding:10px;text-align:center}
+  .stat-val{font-size:20px;font-weight:800;color:var(--gold-light)}
+  .stat-lbl{font-size:10px;color:var(--white-dim);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+  
+  /* MISSION MAP */
+  .mission-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px}
+  .mission-card{background:var(--gray-dark);border:1px solid #2d4a2d;border-radius:12px;padding:14px;cursor:pointer;transition:.2s;position:relative}
+  .mission-card:hover{border-color:var(--green-bright);transform:translateY(-2px)}
+  .mission-card.locked{opacity:.5;cursor:not-allowed}
+  .mission-card.completed{border-color:var(--gold)}
+  .mission-icon{font-size:28px;margin-bottom:8px}
+  .mission-title{font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--gold)}
+  .mission-sub{font-size:11px;color:var(--white-dim);margin-top:4px}
+  .mission-badge{position:absolute;top:8px;right:8px;font-size:10px;padding:2px 6px;border-radius:10px;font-weight:700}
+  .badge-ok{background:var(--success);color:#fff}
+  .badge-lock{background:#333;color:#888}
+  
+  /* QUESTION */
+  .question-wrap{padding:16px}
+  .q-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+  .q-counter{font-size:12px;color:var(--white-dim);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+  .timer-badge{background:#1a1a2a;border:1px solid var(--blue-light);color:var(--blue-light);font-size:13px;font-weight:700;padding:4px 10px;border-radius:8px}
+  .q-discipline{display:inline-block;background:#1a2a1a;border:1px solid var(--green-bright);color:var(--green-neon);font-size:10px;font-weight:700;padding:3px 10px;border-radius:10px;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px}
+  .q-topic{font-size:11px;color:var(--white-dim);margin-bottom:8px}
+  .q-text{font-size:15px;line-height:1.6;color:var(--white);background:#111811;border:1px solid #2d3d2d;border-radius:10px;padding:14px;margin-bottom:16px}
+  .options{display:flex;flex-direction:column;gap:8px}
+  .option{display:flex;align-items:flex-start;gap:12px;background:#111;border:1px solid #2d3d2d;border-radius:10px;padding:12px;cursor:pointer;transition:.2s;text-align:left;width:100%}
+  .option:hover:not(:disabled){border-color:var(--green-bright);background:#0d1f0d}
+  .option.selected{border-color:var(--gold);background:#1a1500}
+  .option.correct{border-color:var(--success);background:#0a1f0a}
+  .option.wrong{border-color:var(--danger);background:#1f0a0a}
+  .opt-letter{width:28px;height:28px;border-radius:50%;background:#2a2a2a;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0;color:var(--white)}
+  .opt-text{font-size:14px;color:var(--white);line-height:1.5}
+  .feedback-box{border-radius:10px;padding:14px;margin-top:14px;font-size:13px;line-height:1.6}
+  .feedback-correct{background:#0a2a0a;border:1px solid var(--success);color:#88ff88}
+  .feedback-wrong{background:#2a0a0a;border:1px solid var(--danger);color:#ff8888}
+  .btn-next{width:100%;margin-top:12px;background:var(--green-bright);color:#fff;border:none;border-radius:10px;padding:14px;font-size:14px;font-weight:800;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:.2s}
+  .btn-next:hover{background:#3a9a3a}
+  
+  /* BUTTONS */
+  .btn-primary{display:block;width:100%;background:var(--green-bright);color:#fff;border:none;border-radius:10px;padding:14px;font-size:14px;font-weight:800;letter-spacing:1px;text-transform:uppercase;cursor:pointer;text-align:center;transition:.2s}
+  .btn-primary:hover{background:#3a9a3a}
+  .btn-gold{background:var(--gold);color:#0a0a0a}
+  .btn-gold:hover{background:var(--gold-light)}
+  .btn-outline{background:transparent;border:1px solid var(--green-bright);color:var(--green-neon)}
+  .btn-danger{background:var(--danger)}
+  
+  /* RESULT SCREEN */
+  .result-hero{text-align:center;padding:24px 16px}
+  .result-status{font-size:32px;font-weight:900;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px}
+  .status-approved{color:var(--green-neon)}
+  .status-failed{color:var(--danger)}
+  .status-warning{color:var(--warning)}
+  .xp-gain{display:inline-flex;align-items:center;gap:6px;background:#1a2a00;border:1px solid var(--gold);border-radius:20px;padding:6px 16px;font-size:16px;font-weight:700;color:var(--gold-light);margin:12px 0}
+  .disc-result{display:grid;grid-template-columns:1fr;gap:8px;padding:0 16px}
+  .disc-row{background:#111;border:1px solid #2d3d2d;border-radius:10px;padding:12px}
+  .disc-name{font-size:12px;font-weight:700;color:var(--white-dim);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+  .disc-pct{font-size:18px;font-weight:800}
+  .pct-ok{color:var(--success)}
+  .pct-warn{color:var(--warning)}
+  .pct-fail{color:var(--danger)}
+  
+  /* PROFILE */
+  .profile-wrap{padding:16px}
+  .profile-hero{text-align:center;padding:20px;background:linear-gradient(135deg,#0d2a0d,#1a3a1a);border:1px solid #3a5a3a;border-radius:16px;margin-bottom:16px}
+  .avatar{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--green-bright),var(--gold));display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:900;margin:0 auto 12px;border:3px solid var(--gold)}
+  .conquests-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .conquest{background:#111;border:1px solid #2d3d2d;border-radius:10px;padding:10px;text-align:center;opacity:.4;transition:.2s}
+  .conquest.earned{opacity:1;border-color:var(--gold);background:#1a1500}
+  .conquest-icon{font-size:24px;margin-bottom:4px}
+  .conquest-name{font-size:9px;color:var(--white-dim);text-transform:uppercase;letter-spacing:.3px;line-height:1.3}
+  
+  /* REVIEW */
+  .review-list{padding:16px;display:flex;flex-direction:column;gap:10px}
+  .review-item{background:#111;border:1px solid #3a2020;border-radius:10px;padding:12px;cursor:pointer}
+  .review-item:hover{border-color:var(--danger)}
+  .review-disc{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--danger);margin-bottom:4px}
+  .review-q{font-size:13px;color:var(--white);line-height:1.5}
+  .review-err{font-size:11px;color:var(--warning);margin-top:4px}
+  
+  /* REDAÇÃO */
+  .essay-wrap{padding:16px}
+  .essay-theme{background:#111;border:1px solid var(--gold);border-radius:12px;padding:14px;margin-bottom:16px}
+  .essay-theme-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--gold);margin-bottom:6px}
+  .essay-theme-text{font-size:15px;font-weight:700;color:var(--white);line-height:1.5}
+  .essay-textarea{width:100%;background:#0a0f0a;border:1px solid #3a4a3a;border-radius:10px;color:var(--white);font-size:14px;line-height:1.7;padding:14px;resize:vertical;min-height:200px;font-family:inherit;margin-bottom:12px}
+  .essay-textarea:focus{outline:none;border-color:var(--green-bright)}
+  .checklist-wrap{background:#111;border:1px solid #2d3d2d;border-radius:10px;padding:14px;margin-bottom:12px}
+  .check-item{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #1a1a1a;cursor:pointer}
+  .check-item:last-child{border-bottom:none}
+  .check-box{width:18px;height:18px;border:1px solid #3a4a3a;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+  .check-box.checked{background:var(--success);border-color:var(--success)}
+  .check-text{font-size:13px;color:var(--white-dim)}
+  .word-counter{font-size:12px;color:var(--white-dim);text-align:right;margin-bottom:12px}
+  
+  /* LIBRARY */
+  .lib-wrap{padding:16px}
+  .lib-section{margin-bottom:20px}
+  .lib-title{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--gold);margin-bottom:10px;padding-left:4px;border-left:3px solid var(--gold)}
+  .lib-topic{background:#111;border:1px solid #2d3d2d;border-radius:10px;padding:12px;margin-bottom:8px;cursor:pointer;transition:.2s}
+  .lib-topic:hover{border-color:var(--green-bright)}
+  .lib-topic-title{font-size:13px;font-weight:700;color:var(--white);margin-bottom:4px}
+  .lib-topic-desc{font-size:12px;color:var(--white-dim);line-height:1.5}
+  .lib-detail{background:#0d1f0d;border:1px solid var(--green-bright);border-radius:10px;padding:14px;margin-top:8px}
+  .lib-detail p{font-size:13px;line-height:1.6;margin-bottom:8px;color:var(--white)}
+  .lib-detail .trap{color:var(--warning)}
+  .lib-detail .example{color:var(--blue-light);font-style:italic}
+  
+  /* LEVEL UP OVERLAY */
+  .levelup-overlay{position:fixed;inset:0;background:rgba(0,0,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:200;text-align:center;padding:24px}
+  .levelup-star{font-size:80px;animation:pulse 1s infinite alternate}
+  .levelup-title{font-size:28px;font-weight:900;color:var(--gold);letter-spacing:3px;text-transform:uppercase;margin:16px 0 8px}
+  .levelup-rank{font-size:16px;color:var(--green-neon);font-weight:700;margin-bottom:16px}
+  .levelup-msg{font-size:14px;color:var(--white-dim);line-height:1.7;max-width:280px;margin-bottom:24px}
+  @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.1)}}
+  
+  /* ADMIN */
+  .admin-wrap{padding:16px}
+  .admin-input{width:100%;background:#111;border:1px solid #3a3a3a;border-radius:8px;color:var(--white);padding:10px;font-size:14px;margin-bottom:8px;font-family:inherit}
+  .admin-input:focus{outline:none;border-color:var(--green-bright)}
+  .admin-textarea{height:120px;resize:vertical}
+  
+  /* MISC */
+  .section-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--white-dim);margin:16px 16px 8px;display:flex;align-items:center;gap:8px}
+  .section-label::after{content:'';flex:1;height:1px;background:#2d3d2d}
+  .risk-alert{background:#2a0a0a;border:1px solid var(--danger);border-radius:10px;padding:12px;margin:8px 16px;font-size:13px;color:#ff8888}
+  .motiv-msg{background:#0a1a00;border:1px solid var(--gold);border-radius:10px;padding:12px 14px;margin:8px 16px;font-size:13px;color:var(--gold-light);font-weight:600;font-style:italic}
+  .streaks{display:flex;gap:6px;padding:0 16px;margin-bottom:8px;flex-wrap:wrap}
+  .streak-day{width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+  .streak-active{background:var(--green-bright);color:#fff}
+  .streak-inactive{background:#1a1a1a;color:#444;border:1px solid #2a2a2a}
+  .progress-bar-wrap{background:#1a2a1a;border-radius:4px;height:8px;overflow:hidden;margin:4px 0}
+  .progress-bar{height:100%;background:linear-gradient(90deg,var(--green-bright),var(--green-neon));border-radius:4px;transition:width .4s}
+  .tag{display:inline-block;font-size:10px;padding:2px 8px;border-radius:10px;font-weight:700;margin:2px}
+  .tag-port{background:#1a2a3a;color:#88aaff;border:1px solid #2a3a5a}
+  .tag-rlm{background:#2a1a3a;color:#cc88ff;border:1px solid #3a2a5a}
+  .tag-geo{background:#1a3a1a;color:#88ffaa;border:1px solid #2a5a2a}
+  .tag-hist{background:#3a1a0a;color:#ffcc88;border:1px solid #5a2a0a}
+  
+  .sep{height:1px;background:#1a2a1a;margin:12px 0}
+  
+  .mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px}
+  .mode-card{background:#111;border:1px solid #2d4a2d;border-radius:12px;padding:14px;cursor:pointer;transition:.2s;text-align:center}
+  .mode-card:hover{border-color:var(--green-bright);background:#0d1f0d}
+  .mode-icon{font-size:30px;margin-bottom:8px}
+  .mode-title{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--white);margin-bottom:4px}
+  .mode-desc{font-size:11px;color:var(--white-dim);line-height:1.4}
+  
+  .ginc-opt{display:block;width:100%;background:#111;border:1px solid #2d3d2d;border-radius:10px;padding:12px;margin-bottom:8px;cursor:pointer;color:var(--white);font-size:14px;text-align:left;transition:.2s}
+  .ginc-opt:hover:not(:disabled){border-color:var(--green-bright);background:#0d1f0d}
+  .ginc-opt.correct{border-color:var(--success);background:#0a1f0a}
+  .ginc-opt.wrong{border-color:var(--danger);background:#1f0a0a}
+</style>
+</head>
+<body>
+
+<!-- SCREENS -->
+<div id="screen-dashboard" class="screen active">
+  <div class="header"><h1>⚔️ Operação PMES 2026</h1></div>
+  <div id="dash-content"></div>
+</div>
+
+<div id="screen-missions" class="screen">
+  <div class="header"><h1>🗺️ Mapa de Missões</h1></div>
+  <div id="missions-content"></div>
+</div>
+
+<div id="screen-question" class="screen">
+  <div class="header">
+    <button class="header-back" onclick="exitQuestion()">←</button>
+    <h1 id="question-mode-title">Missão</h1>
+  </div>
+  <div id="question-content"></div>
+</div>
+
+<div id="screen-result" class="screen">
+  <div id="result-content"></div>
+</div>
+
+<div id="screen-review" class="screen">
+  <div class="header"><h1>🎯 Revisão Inteligente</h1></div>
+  <div id="review-content"></div>
+</div>
+
+<div id="screen-essay" class="screen">
+  <div class="header">
+    <button class="header-back" onclick="showScreen('dashboard')">←</button>
+    <h1>📝 Redação em Campo</h1>
+  </div>
+  <div id="essay-content"></div>
+</div>
+
+<div id="screen-profile" class="screen">
+  <div class="header"><h1>👤 Perfil do Soldado</h1></div>
+  <div id="profile-content"></div>
+</div>
+
+<div id="screen-library" class="screen">
+  <div class="header"><h1>📚 Biblioteca de Guerra</h1></div>
+  <div id="library-content"></div>
+</div>
+
+<div id="screen-topic-detail" class="screen">
+  <div class="header">
+    <button class="header-back" onclick="showScreen('library')">←</button>
+    <h1 id="topic-detail-title">Tópico</h1>
+  </div>
+  <div id="topic-detail-content"></div>
+</div>
+
+<div id="screen-admin" class="screen">
+  <div class="header">
+    <button class="header-back" onclick="showScreen('dashboard')">←</button>
+    <h1>⚙️ Admin</h1>
+  </div>
+  <div id="admin-content"></div>
+</div>
+
+<!-- LEVEL UP OVERLAY -->
+<div id="levelup-overlay" class="levelup-overlay hidden">
+  <div class="levelup-star">⭐</div>
+  <div class="levelup-title">NÍVEL ACIMA!</div>
+  <div class="levelup-rank" id="levelup-rank"></div>
+  <div class="levelup-msg" id="levelup-msg"></div>
+  <button class="btn-primary" style="width:240px" onclick="closeLevelUp()">CONTINUAR MISSÃO</button>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="nav">
+  <button class="nav-btn active" onclick="showScreen('dashboard')" id="nav-dashboard">
+    <span>🏠</span>Base
+  </button>
+  <button class="nav-btn" onclick="showScreen('missions')" id="nav-missions">
+    <span>🗺️</span>Missões
+  </button>
+  <button class="nav-btn" onclick="showScreen('review')" id="nav-review">
+    <span>🎯</span>Revisão
+  </button>
+  <button class="nav-btn" onclick="showScreen('library')" id="nav-library">
+    <span>📚</span>Biblioteca
+  </button>
+  <button class="nav-btn" onclick="showScreen('profile')" id="nav-profile">
+    <span>👤</span>Perfil
+  </button>
+</nav>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const LEVELS = [
+  {level:1,xp:0,name:"Recruta Iniciado",msg:"Você deu o primeiro passo. A maioria só fala. Você começou."},
+  {level:2,xp:200,name:"Recruta Firme",msg:"Disciplina não nasce pronta. Ela é construída questão por questão."},
+  {level:3,xp:500,name:"Patrulheiro do Conhecimento",msg:"Você já não está apenas estudando. Você está treinando para vencer."},
+  {level:4,xp:900,name:"Sentinela da Constância",msg:"A constância começa a separar você dos candidatos comuns."},
+  {level:5,xp:1400,name:"Operador de Missões",msg:"Você aprendeu a entrar em missão e cumprir o objetivo."},
+  {level:6,xp:2000,name:"Combatente da Interpretação",msg:"Texto difícil não te assusta mais. Você lê, interpreta e domina."},
+  {level:7,xp:2800,name:"Calculista Tático",msg:"RLM começa a virar ferramenta, não obstáculo."},
+  {level:8,xp:3800,name:"Explorador Capixaba",msg:"Você está reconhecendo o território da prova e do Espírito Santo."},
+  {level:9,xp:5000,name:"Guardião da História",msg:"Quem entende o passado enxerga melhor as questões do presente."},
+  {level:10,xp:6500,name:"Cadete em Evolução",msg:"Metade do caminho não é lugar de parar. É lugar de acelerar com inteligência."},
+  {level:11,xp:8500,name:"Estrategista de Prova",msg:"Agora você não responde por impulso. Você responde com método."},
+  {level:12,xp:11000,name:"Dominador de Tópicos",msg:"Cada ponto fraco revisado vira munição para a aprovação."},
+  {level:13,xp:14000,name:"Sobrevivente do Simulado",msg:"Você enfrentou a prova completa. Agora sabe onde atacar."},
+  {level:14,xp:17500,name:"Especialista em Revisão",msg:"Errar uma vez é treino. Corrigir o erro é evolução."},
+  {level:15,xp:21500,name:"Guerreiro da Redação",msg:"Ideias organizadas valem pontos. Você está aprendendo a transformar pensamento em nota."},
+  {level:16,xp:26000,name:"Candidato de Alta Performance",msg:"Você já treina acima da média. Continue até isso virar identidade."},
+  {level:17,xp:31000,name:"Elite da Preparação",msg:"A aprovação começa quando estudar deixa de ser evento e vira padrão."},
+  {level:18,xp:37000,name:"Operador Avançado",msg:"Você está mais rápido, mais consciente e mais perigoso para a concorrência."},
+  {level:19,xp:44000,name:"Pronto para o Combate",msg:"Sua preparação já tem forma. Agora é lapidação."},
+  {level:20,xp:52000,name:"Missão Aprovação",msg:"Você não chegou aqui por sorte. Chegou por repetição, coragem e disciplina."},
+];
+
+const QUESTIONS = [
+  // PORTUGUÊS
+  {id:'p1',disc:'Português',topic:'Interpretação de Texto',diff:'medio',xp:15,
+   text:'Leia o fragmento: "A floresta queimou. O silêncio tomou o lugar dos pássaros. Os homens olhavam sem ver." A figura de linguagem predominante nesse trecho é:',
+   opts:['A) Onomatopeia','B) Hipérbole','C) Metonímia','D) Prosopopeia (personificação)','E) Antítese'],
+   ans:3,exp:'A expressão "O silêncio tomou o lugar dos pássaros" e "os homens olhavam sem ver" atribuem ações humanas a seres inanimados, caracterizando a prosopopeia (personificação).'},
+  {id:'p2',disc:'Português',topic:'Crase',diff:'medio',xp:15,
+   text:'Assinale a alternativa em que o uso da crase está CORRETO:',
+   opts:['A) Entreguei o relatório à João.','B) Fui à escola cedo hoje.','C) Ele se referiu à algo importante.','D) A carta foi enviada à São Paulo.','E) Ela resistiu à tentação de comer à sorvete.'],
+   ans:1,exp:'A crase ocorre antes de palavras femininas que aceitam artigo "a". "Escola" é feminina e aceita artigo, logo "à escola" está correto. Em "à João" (masculino) e "à algo" (pronome indefinido), não se usa crase.'},
+  {id:'p3',disc:'Português',topic:'Concordância Verbal',diff:'facil',xp:10,
+   text:'Assinale a frase com concordância verbal CORRETA:',
+   opts:['A) Fazem dois anos que não te vejo.','B) Deve haver muitas pessoas no local.','C) Existem um problema grave no sistema.','D) Havia muitas pessoas e carros na rua.','E) B e D estão corretas.'],
+   ans:4,exp:'"Haver" no sentido de "existir" e "fazer" indicando tempo são verbos impessoais — não variam no plural. "Haver muitas pessoas" e "Fazer dois anos" estão corretas. A alternativa E está correta.'},
+  {id:'p4',disc:'Português',topic:'Classes de Palavras',diff:'facil',xp:10,
+   text:'Na frase "Ele correu MUITO rápido", a palavra em destaque é:',
+   opts:['A) Adjetivo','B) Substantivo','C) Advérbio','D) Preposição','E) Pronome'],
+   ans:2,exp:'"Muito" nesse contexto modifica o adjetivo "rápido", sendo portanto um advérbio de intensidade.'},
+  {id:'p5',disc:'Português',topic:'Pontuação',diff:'medio',xp:15,
+   text:'Qual alternativa apresenta uso INCORRETO da vírgula?',
+   opts:['A) João, meu amigo, chegou cedo.','B) Estudou muito, portanto, foi aprovado.','C) Comprou pão, leite e manteiga.','D) O aluno, que estudou muito aprovou.','E) Quando chegou, todos saíram.'],
+   ans:3,exp:'Em "O aluno, que estudou muito aprovou" falta a segunda vírgula para fechar o aposto/oração adjetiva: "O aluno, que estudou muito, aprovou." A vírgula deve ser usada em pares nessa construção.'},
+  {id:'p6',disc:'Português',topic:'Formação de Palavras',diff:'medio',xp:15,
+   text:'A palavra "DESLEALDADE" foi formada por:',
+   opts:['A) Derivação sufixal','B) Derivação prefixal','C) Composição por justaposição','D) Derivação parassintética','E) Composição por aglutinação'],
+   ans:3,exp:'"Deslealdade" é formada a partir de "leal" com o prefixo "des-" e o sufixo "-dade" adicionados simultaneamente, processo chamado de derivação parassintética (prefixo + sufixo ao mesmo tempo).'},
+  {id:'p7',disc:'Português',topic:'Regência Verbal',diff:'dificil',xp:25,
+   text:'Assinale a alternativa em que o verbo está empregado com a regência CORRETA:',
+   opts:['A) Ele aspirava o cargo de diretor.','B) Prefiro ir ao cinema do que ficar em casa.','C) O aluno obedeceu as regras do colégio.','D) Ele assistiu o filme sem parar.','E) Informamos aos clientes sobre o atraso.'],
+   ans:4,exp:'"Informar algo a alguém" exige preposição "a" antes do objeto indireto de pessoa. "Informamos aos clientes" está correto. Aspirar (cargo) = aspirar a; obedecer = obedecer a; assistir (filme) = assistir a.'},
+  {id:'p8',disc:'Português',topic:'Funções da Linguagem',diff:'facil',xp:10,
+   text:'Em uma bula de medicamento, a função da linguagem predominante é:',
+   opts:['A) Expressiva','B) Poética','C) Fática','D) Referencial','E) Metalinguística'],
+   ans:3,exp:'A função referencial (ou denotativa) predomina em textos informativos e científicos como bulas, notícias e manuais, pois o objetivo é transmitir informações objetivas sobre a realidade.'},
+  {id:'p9',disc:'Português',topic:'Ortografia',diff:'facil',xp:10,
+   text:'Assinale a palavra grafada INCORRETAMENTE:',
+   opts:['A) Obséquio','B) Privilégio','C) Beneficiente','D) Imprescindível','E) Frequência'],
+   ans:2,exp:'O correto é "beneficente" (sem o "i" antes do "e"), derivado de "beneficência". A grafia "beneficiente" é um erro comum.'},
+  {id:'p10',disc:'Português',topic:'Período Composto',diff:'medio',xp:15,
+   text:'"Embora estudasse muito, não foi aprovado." O período é composto por:',
+   opts:['A) Coordenação aditiva','B) Subordinação adverbial causal','C) Subordinação adverbial concessiva','D) Coordenação adversativa','E) Subordinação adverbial condicional'],
+   ans:2,exp:'A conjunção "embora" introduz uma oração subordinada adverbial concessiva, que indica uma concessão ou obstáculo que não impede a ação da oração principal.'},
+  // EXTRA PORT
+  {id:'p11',disc:'Português',topic:'Semântica',diff:'medio',xp:15,
+   text:'"Ele é um leão na luta." A figura de linguagem é:',
+   opts:['A) Metonímia','B) Metáfora','C) Hipérbole','D) Comparação','E) Antítese'],
+   ans:1,exp:'É metáfora, pois há comparação implícita (sem uso de "como" ou "tal qual") entre "ele" e "leão". Se fosse "ele é como um leão", seria comparação/símile.'},
+  {id:'p12',disc:'Português',topic:'Encontros Vocálicos',diff:'facil',xp:10,
+   text:'Em qual alternativa há um DITONGO na palavra?',
+   opts:['A) Cear','B) Moeda','C) Teatro','D) Fiel','E) Cruel'],
+   ans:3,exp:'"Fiel" (fi-el) apresenta ditongo, pois o "i" e o "e" estão na mesma sílaba, com o "i" sendo vogal e o "e" assumindo papel de semivogal. Em "cear", "moeda" e "teatro" há hiato.'},
+  // RLM
+  {id:'r1',disc:'Raciocínio Lógico',topic:'Proposições Lógicas',diff:'medio',xp:15,
+   text:'Se P é verdadeiro e Q é falso, qual o valor lógico de (P ∧ Q) → ¬P?',
+   opts:['A) Verdadeiro','B) Falso','C) Indeterminado','D) Contraditório','E) Tautológico'],
+   ans:1,exp:'P=V, Q=F. P∧Q = V∧F = F. ¬P = ¬V = F. F→F = Verdadeiro. (Uma condicional com antecedente falso é sempre verdadeira.)'},
+  {id:'r2',disc:'Raciocínio Lógico',topic:'Porcentagem',diff:'facil',xp:10,
+   text:'Um salário de R$ 2.000,00 sofreu aumento de 15%. Qual o novo salário?',
+   opts:['A) R$ 2.150,00','B) R$ 2.200,00','C) R$ 2.300,00','D) R$ 2.030,00','E) R$ 2.500,00'],
+   ans:2,exp:'2000 × 1,15 = 2000 + 300 = R$ 2.300,00. O aumento de 15% sobre 2.000 é 300 reais.'},
+  {id:'r3',disc:'Raciocínio Lógico',topic:'Sequências',diff:'medio',xp:15,
+   text:'Qual o próximo número na sequência: 2, 6, 12, 20, 30, ___?',
+   opts:['A) 40','B) 42','C) 44','D) 45','E) 38'],
+   ans:1,exp:'Diferenças: 4, 6, 8, 10, 12... (progressão aritmética de diferença 2). O próximo é 30+12=42.'},
+  {id:'r4',disc:'Raciocínio Lógico',topic:'Geometria',diff:'medio',xp:15,
+   text:'Um terreno retangular tem 40m de comprimento e 25m de largura. Qual sua área?',
+   opts:['A) 800 m²','B) 900 m²','C) 1000 m²','D) 1200 m²','E) 650 m²'],
+   ans:2,exp:'Área = comprimento × largura = 40 × 25 = 1.000 m².'},
+  {id:'r5',disc:'Raciocínio Lógico',topic:'Juros Simples',diff:'medio',xp:15,
+   text:'Capital de R$ 5.000, taxa de 3% ao mês, por 4 meses. Qual o montante?',
+   opts:['A) R$ 5.500,00','B) R$ 5.600,00','C) R$ 5.800,00','D) R$ 6.000,00','E) R$ 5.300,00'],
+   ans:1,exp:'J = C×i×t = 5000×0,03×4 = 600. Montante = 5000+600 = R$ 5.600,00.'},
+  {id:'r6',disc:'Raciocínio Lógico',topic:'Frações',diff:'facil',xp:10,
+   text:'Qual é o resultado de 2/3 + 3/4?',
+   opts:['A) 5/7','B) 6/7','C) 17/12','D) 5/12','E) 11/12'],
+   ans:2,exp:'MMC(3,4)=12. 2/3=8/12 e 3/4=9/12. Soma: 17/12.'},
+  {id:'r7',disc:'Raciocínio Lógico',topic:'Probabilidade',diff:'medio',xp:15,
+   text:'Uma urna tem 5 bolas vermelhas e 3 azuis. Qual a probabilidade de retirar uma azul?',
+   opts:['A) 3/8','B) 5/8','C) 1/3','D) 3/5','E) 2/5'],
+   ans:0,exp:'Total de bolas = 5+3 = 8. P(azul) = 3/8.'},
+  {id:'r8',disc:'Raciocínio Lógico',topic:'Média Aritmética',diff:'facil',xp:10,
+   text:'As notas de um aluno foram: 6, 7, 8, 9 e 10. Qual a média aritmética?',
+   opts:['A) 7','B) 7,5','C) 8','D) 8,5','E) 9'],
+   ans:2,exp:'Soma = 6+7+8+9+10 = 40. Média = 40/5 = 8.'},
+  {id:'r9',disc:'Raciocínio Lógico',topic:'Equações',diff:'medio',xp:15,
+   text:'Se 3x + 5 = 20, qual o valor de x?',
+   opts:['A) 3','B) 4','C) 5','D) 6','E) 7'],
+   ans:2,exp:'3x = 20 - 5 = 15. x = 15/3 = 5.'},
+  {id:'r10',disc:'Raciocínio Lógico',topic:'Diagramas de Venn',diff:'dificil',xp:25,
+   text:'Numa turma de 40 alunos, 25 estudam Português e 20 estudam Matemática. Se 10 estudam ambas, quantos não estudam nenhuma?',
+   opts:['A) 3','B) 4','C) 5','D) 6','E) 7'],
+   ans:2,exp:'Pelo princípio da inclusão-exclusão: |P∪M| = 25+20-10 = 35. Não estudam nenhuma: 40-35 = 5.'},
+  {id:'r11',disc:'Raciocínio Lógico',topic:'Razão e Proporção',diff:'facil',xp:10,
+   text:'Se 4 operários constroem um muro em 6 dias, em quantos dias 8 operários constroem o mesmo muro?',
+   opts:['A) 12','B) 6','C) 3','D) 4','E) 2'],
+   ans:2,exp:'Proporção inversa: mais operários, menos tempo. 4×6 = 8×x → x = 24/8 = 3 dias.'},
+  {id:'r12',disc:'Raciocínio Lógico',topic:'Juros Compostos',diff:'dificil',xp:25,
+   text:'Capital de R$ 1.000 a juros compostos de 10% ao período, em 2 períodos. Qual o montante?',
+   opts:['A) R$ 1.200,00','B) R$ 1.210,00','C) R$ 1.220,00','D) R$ 1.100,00','E) R$ 1.250,00'],
+   ans:1,exp:'M = C(1+i)^n = 1000×(1,10)² = 1000×1,21 = R$ 1.210,00.'},
+  // GEOGRAFIA
+  {id:'g1',disc:'Geografia',topic:'Espírito Santo',diff:'facil',xp:10,
+   text:'A capital do Espírito Santo é:',
+   opts:['A) Cachoeiro de Itapemirim','B) Colatina','C) Vitória','D) Vila Velha','E) Serra'],
+   ans:2,exp:'Vitória é a capital do Espírito Santo. É uma cidade insular, localizada em uma ilha no litoral capixaba. Vila Velha é o município mais populoso, mas não é a capital.'},
+  {id:'g2',disc:'Geografia',topic:'Biomas',diff:'medio',xp:15,
+   text:'O bioma original que cobria o território do Espírito Santo era predominantemente:',
+   opts:['A) Cerrado','B) Caatinga','C) Mata Atlântica','D) Pantanal','E) Pampa'],
+   ans:2,exp:'O Espírito Santo era originalmente coberto pela Mata Atlântica, um dos biomas mais ricos e ameaçados do mundo. Hoje restam menos de 12% da cobertura original no estado.'},
+  {id:'g3',disc:'Geografia',topic:'Hidrografia',diff:'medio',xp:15,
+   text:'Qual é o principal rio do Espírito Santo, que nasce em Minas Gerais e deságua no Oceano Atlântico próximo a Colatina?',
+   opts:['A) Rio Itabapoana','B) Rio São Mateus','C) Rio Doce','D) Rio Benevente','E) Rio Jucu'],
+   ans:2,exp:'O Rio Doce é o mais importante do Espírito Santo em extensão e importância econômica. Nasce em Minas Gerais e percorre cerca de 850 km. Ficou famoso pela tragédia de 2015 com o rompimento da barragem de Mariana.'},
+  {id:'g4',disc:'Geografia',topic:'Relevo Brasileiro',diff:'facil',xp:10,
+   text:'A maior planície da América do Sul é:',
+   opts:['A) Planície Amazônica','B) Planície do Pantanal','C) Planície Costeira','D) Planície do São Francisco','E) Planície Platina'],
+   ans:0,exp:'A Planície Amazônica é a maior planície da América do Sul e também a maior floresta tropical do mundo. Ocupa aproximadamente 40% do território brasileiro.'},
+  {id:'g5',disc:'Geografia',topic:'Clima',diff:'medio',xp:15,
+   text:'O clima predominante no interior do Nordeste brasileiro, onde as secas são frequentes, é:',
+   opts:['A) Tropical','B) Equatorial','C) Semiárido','D) Subtropical','E) Temperado'],
+   ans:2,exp:'O clima semiárido predomina no sertão nordestino, caracterizado por chuvas escassas e irregulares (menos de 800 mm/ano), temperaturas elevadas e vegetação de caatinga.'},
+  {id:'g6',disc:'Geografia',topic:'Regiões Brasileiras',diff:'facil',xp:10,
+   text:'Quantos estados compõem a Região Sudeste do Brasil?',
+   opts:['A) 3','B) 4','C) 5','D) 6','E) 7'],
+   ans:1,exp:'A Região Sudeste é composta por 4 estados: São Paulo, Rio de Janeiro, Minas Gerais e Espírito Santo. É a região mais industrializada e populosa do Brasil.'},
+  {id:'g7',disc:'Geografia',topic:'Espírito Santo',diff:'medio',xp:15,
+   text:'A principal atividade econômica do norte do Espírito Santo é:',
+   opts:['A) Mineração de ferro','B) Cultivo de café','C) Produção de petróleo','D) Turismo de praia','E) Pecuária extensiva'],
+   ans:2,exp:'A produção de petróleo e gás natural é a principal atividade econômica do norte do Espírito Santo, especialmente na Bacia do Espírito Santo. O estado é um dos maiores produtores nacionais.'},
+  {id:'g8',disc:'Geografia',topic:'Continentes',diff:'facil',xp:10,
+   text:'O continente africano é separado da Europa pelo:',
+   opts:['A) Canal do Panamá','B) Estreito de Magalhães','C) Estreito de Gibraltar','D) Canal de Suez','E) Estreito de Bering'],
+   ans:2,exp:'O Estreito de Gibraltar separa a Europa (Espanha) da África (Marrocos), com apenas 14 km de largura em seu ponto mais estreito, ligando o Oceano Atlântico ao Mar Mediterrâneo.'},
+  {id:'g9',disc:'Geografia',topic:'Problemas Ambientais',diff:'medio',xp:15,
+   text:'O desmatamento da Mata Atlântica no Espírito Santo ameaça principalmente:',
+   opts:['A) A produção de soja','B) A biodiversidade e os recursos hídricos','C) A extração mineral','D) A navegação fluvial','E) A pecuária intensiva'],
+   ans:1,exp:'O desmatamento da Mata Atlântica ameaça principalmente a biodiversidade (muitas espécies endêmicas) e os recursos hídricos, pois as matas ciliares protegem rios e nascentes fundamentais para o abastecimento de água.'},
+  {id:'g10',disc:'Geografia',topic:'Infraestrutura',diff:'medio',xp:15,
+   text:'Qual é o maior porto do Espírito Santo em movimentação de cargas?',
+   opts:['A) Porto de Vitória','B) Porto de Barra do Riacho','C) Porto de Ubu','D) Porto de Tubarão','E) Porto de São Mateus'],
+   ans:3,exp:'O Porto de Tubarão, em Vitória, é o maior porto de minério de ferro do mundo e o maior do Espírito Santo em movimentação de cargas. É operado pela Vale.'},
+  {id:'g11',disc:'Geografia',topic:'Espírito Santo',diff:'dificil',xp:25,
+   text:'O Espírito Santo faz fronteira com quantos estados brasileiros?',
+   opts:['A) 2','B) 3','C) 4','D) 5','E) 6'],
+   ans:1,exp:'O Espírito Santo faz fronteira com 3 estados: Minas Gerais (norte e oeste), Rio de Janeiro (sul) e Bahia (norte). A leste é banhado pelo Oceano Atlântico.'},
+  {id:'g12',disc:'Geografia',topic:'Geomorfologia',diff:'medio',xp:15,
+   text:'A Serra do Caparaó, no Espírito Santo, abriga o pico mais alto do Brasil fora da região Norte. Qual é ele?',
+   opts:['A) Pico da Bandeira','B) Pico das Agulhas Negras','C) Pico do Itambé','D) Morro do Pai Inácio','E) Serra dos Órgãos'],
+   ans:0,exp:'O Pico da Bandeira (2.892 m) é o terceiro ponto mais alto do Brasil, localizado na Serra do Caparaó, na divisa entre Espírito Santo e Minas Gerais.'},
+  // HISTÓRIA
+  {id:'h1',disc:'História',topic:'Brasil Colonial',diff:'facil',xp:10,
+   text:'O Brasil foi descoberto pelos portugueses em:',
+   opts:['A) 1492','B) 1498','C) 1500','D) 1510','E) 1522'],
+   ans:2,exp:'Pedro Álvares Cabral chegou ao Brasil em 22 de abril de 1500, na região que hoje corresponde à Bahia. Em 1492, Colombo chegou à América Central (ilhas do Caribe).'},
+  {id:'h2',disc:'História',topic:'Espírito Santo Colonial',diff:'medio',xp:15,
+   text:'A capitania do Espírito Santo foi doada como capitania hereditária a:',
+   opts:['A) Martim Afonso de Sousa','B) Vasco Fernandes Coutinho','C) Duarte Coelho','D) Francisco Pereira Coutinho','E) Tomé de Sousa'],
+   ans:1,exp:'Vasco Fernandes Coutinho recebeu a Capitania do Espírito Santo em 1534. Ele fundou a Vila do Espírito Santo em 1551, sendo o primeiro donatário da capitania.'},
+  {id:'h3',disc:'História',topic:'República Velha',diff:'medio',xp:15,
+   text:'A política do "café com leite" caracterizou a República Velha e consistia no revezamento do poder entre:',
+   opts:['A) Rio de Janeiro e Bahia','B) São Paulo e Minas Gerais','C) São Paulo e Rio Grande do Sul','D) Minas Gerais e Bahia','E) Rio de Janeiro e Minas Gerais'],
+   ans:1,exp:'A política do "café com leite" era o acordo entre as oligarquias de São Paulo (café) e Minas Gerais (leite) para alternarem o poder presidencial durante a República Velha (1889-1930).'},
+  {id:'h4',disc:'História',topic:'Era Vargas',diff:'medio',xp:15,
+   text:'O Estado Novo, ditadura implantada por Getúlio Vargas, durou de:',
+   opts:['A) 1930 a 1937','B) 1937 a 1945','C) 1945 a 1950','D) 1950 a 1954','E) 1930 a 1945'],
+   ans:1,exp:'O Estado Novo foi instaurado em 10 de novembro de 1937 com um golpe de Vargas e durou até 1945, quando foi deposto pelos militares. Caracterizou-se por centralização do poder, censura e supressão de partidos políticos.'},
+  {id:'h5',disc:'História',topic:'Ditadura Militar',diff:'medio',xp:15,
+   text:'O AI-5 (Ato Institucional n.º 5), considerado o mais duro da Ditadura Militar, foi decretado em:',
+   opts:['A) 1964','B) 1966','C) 1968','D) 1972','E) 1977'],
+   ans:2,exp:'O AI-5 foi decretado em 13 de dezembro de 1968, durante o governo do General Costa e Silva. Suspendeu o Congresso, cassou mandatos, suspendeu habeas corpus e instaurou a censura sistemática.'},
+  {id:'h6',disc:'História',topic:'Abolição',diff:'facil',xp:10,
+   text:'A Lei Áurea, que aboliu a escravidão no Brasil, foi assinada em:',
+   opts:['A) 1871','B) 1885','C) 1888','D) 1889','E) 1890'],
+   ans:2,exp:'A Lei Áurea foi assinada pela Princesa Isabel em 13 de maio de 1888, abolindo definitivamente a escravidão no Brasil. O Brasil foi o último país das Américas a abolir a escravidão.'},
+  {id:'h7',disc:'História',topic:'Proclamação da República',diff:'facil',xp:10,
+   text:'O Brasil passou de Império para República em:',
+   opts:['A) 1885','B) 1887','C) 1889','D) 1891','E) 1893'],
+   ans:2,exp:'A República foi proclamada em 15 de novembro de 1889 pelo Marechal Deodoro da Fonseca, em um golpe militar. Dom Pedro II foi deposto e exilado na Europa.'},
+  {id:'h8',disc:'História',topic:'Redemocratização',diff:'medio',xp:15,
+   text:'A Constituição Federal brasileira em vigor foi promulgada em:',
+   opts:['A) 1982','B) 1985','C) 1986','D) 1988','E) 1990'],
+   ans:3,exp:'A Constituição Federal de 1988, apelidada de "Constituição Cidadã" por Ulysses Guimarães, foi promulgada em 5 de outubro de 1988, após o fim da Ditadura Militar.'},
+  {id:'h9',disc:'História',topic:'Espírito Santo',diff:'medio',xp:15,
+   text:'O ciclo econômico que mais marcou o desenvolvimento do Espírito Santo no século XIX e início do XX foi:',
+   opts:['A) Ciclo da cana-de-açúcar','B) Ciclo do ouro','C) Ciclo do café','D) Ciclo do cacau','E) Ciclo da borracha'],
+   ans:2,exp:'O ciclo do café foi determinante para o desenvolvimento do Espírito Santo, especialmente a partir de 1850. O café transformou o interior capixaba e financiou a imigração europeia, sobretudo italiana e alemã.'},
+  {id:'h10',disc:'História',topic:'Brasil Colônia',diff:'dificil',xp:25,
+   text:'A Inconfidência Mineira (1789) tinha como principal objetivo:',
+   opts:['A) A abolição da escravidão','B) A independência de Minas Gerais do resto do Brasil','C) A independência do Brasil de Portugal','D) A expulsão dos jesuítas','E) A substituição da monarquia por uma república federal'],
+   ans:2,exp:'A Inconfidência Mineira pretendia a independência do Brasil (não apenas de Minas Gerais) em relação a Portugal, inspirada nas ideias iluministas e na Revolução Americana. O movimento foi delatado e Tiradentes foi enforcado em 1792.'},
+  {id:'h11',disc:'História',topic:'Movimentos Sociais',diff:'medio',xp:15,
+   text:'O movimento Tenentismo, nas décadas de 1920-1930, defendia principalmente:',
+   opts:['A) O retorno ao regime monárquico','B) Reformas na política brasileira e o fim das oligarquias','C) A instalação de um regime comunista','D) A dependência econômica dos Estados Unidos','E) O isolacionismo brasileiro'],
+   ans:1,exp:'O Tenentismo era um movimento de jovens oficiais do Exército que, nas décadas de 1920-30, defendiam a moralização da política, o fim do voto de cabresto, a educação obrigatória e o combate às oligarquias regionais.'},
+  {id:'h12',disc:'História',topic:'Industrialização',diff:'medio',xp:15,
+   text:'O período de maior industrialização do Brasil, conhecido como "anos dourados", ocorreu durante o governo de:',
+   opts:['A) Getúlio Vargas','B) Eurico Gaspar Dutra','C) Juscelino Kubitschek','D) João Goulart','E) Castello Branco'],
+   ans:2,exp:'O governo de Juscelino Kubitschek (1956-1961), com o lema "50 anos em 5", marcou a maior fase de industrialização do Brasil. A construção de Brasília e a chegada da indústria automobilística são marcas desse período.'},
+];
+
+const ESSAY_THEMES = [
+  {id:'e1',title:'A Violência no Espírito Santo e os Desafios da Segurança Pública',context:'O Espírito Santo apresenta índices de violência preocupantes. Discuta as causas e apresente propostas de intervenção para o Estado.'},
+  {id:'e2',title:'O Papel da Educação na Redução das Desigualdades Sociais no Brasil',context:'Analise como a educação pode ser um instrumento de transformação social e redução das desigualdades históricas brasileiras.'},
+  {id:'e3',title:'Preservação da Mata Atlântica no Espírito Santo: Desafios e Perspectivas',context:'Discuta a importância da Mata Atlântica para o Espírito Santo, os impactos do desmatamento e as ações necessárias para sua preservação.'},
+  {id:'e4',title:'Urbanização e Violência: A Relação Entre o Crescimento Desordenado das Cidades e a Criminalidade',context:'Analise como o crescimento urbano desordenado contribui para o aumento da violência e quais políticas públicas podem reverter esse quadro.'},
+  {id:'e5',title:'O Impacto do Desemprego na Criminalidade Capixaba',context:'Estabeleça a relação entre a falta de oportunidades econômicas e o aumento da criminalidade, propondo soluções estruturais.'},
+];
+
+const TOPICS_LIBRARY = {
+  'Português':[
+    {name:'Crase',short:'Acento grave antes de "a" em encontro de preposição + artigo feminino',
+     exp:'Usa-se crase antes de palavras femininas que aceitam artigo "a". Ex: "Fui à escola" (a+a). Não se usa antes de masculinos, verbos ou pronomes.',
+     example:'"Fui à escola" (correto) vs "Fui a escola" (errado).',
+     trap:'Armadilha: "Entreguei à ele" — ERRADO! Pronomes pessoais não aceitam artigo.'},
+    {name:'Concordância Verbal',short:'O verbo concorda em número e pessoa com o sujeito',
+     exp:'O verbo deve concordar com o sujeito da oração. Sujeito plural = verbo no plural. Exceção: verbos impessoais (haver, fazer indicando tempo) ficam sempre no singular.',
+     example:'"Os alunos estudaram muito." / "Havia muitas pessoas na festa."',
+     trap:'"Haviam muitas pessoas" — ERRADO! "Haver" é impessoal, fica no singular.'},
+    {name:'Funções do "que"',short:'O "que" pode ser pronome, conjunção ou partícula expletiva',
+     exp:'O "que" tem várias funções: pronome relativo ("o livro que comprei"), conjunção integrante ("Sei que virás"), conjunção coordenativa comparativa ("Mais alto que eu") ou expletivo/realce ("Que me importa?").',
+     example:'"O aluno QUE estudou passou." (relativo) / "Acho QUE choverá." (conjunção)',
+     trap:'Confundir pronome relativo (pode ser substituído por "o qual") com conjunção.'},
+  ],
+  'Raciocínio Lógico':[
+    {name:'Tabela Verdade',short:'Ferramenta para analisar proposições compostas',
+     exp:'A tabela verdade mostra todos os valores possíveis de uma proposição composta. Conjunção (∧): só V quando ambas V. Disjunção (∨): só F quando ambas F. Condicional (→): só F quando antecedente V e consequente F.',
+     example:'P=V, Q=F → P∧Q=F, P∨Q=V, P→Q=F',
+     trap:'Na condicional P→Q: se P for FALSO, o resultado é SEMPRE VERDADEIRO, independente de Q.'},
+    {name:'Porcentagem',short:'Razão centesimal entre parte e todo',
+     exp:'% = (parte/todo)×100. Para calcular o valor de X% de N: N×(X/100). Para aumento: multiplique por (1+taxa). Para desconto: multiplique por (1-taxa).',
+     example:'20% de 500 = 500×0,20 = 100. Aumento de 15%: 500×1,15 = 575.',
+     trap:'Desconto de 10% e depois mais 10% NÃO é 20% de desconto total.'},
+    {name:'Juros Simples vs Compostos',short:'Simples: J=Cit | Compostos: M=C(1+i)^n',
+     exp:'Juros Simples: calculados sempre sobre o capital inicial. J=C×i×t. Juros Compostos: calculados sobre o montante acumulado (juros sobre juros). M=C×(1+i)^n.',
+     example:'C=1000, i=10%, t=2: JS → J=200, M=1200 | JC → M=1210',
+     trap:'Em questões com prazo longo, juros compostos crescem MUITO mais que juros simples.'},
+  ],
+  'Geografia':[
+    {name:'Biomas Brasileiros',short:'Brasil tem 6 biomas: Amazônia, Cerrado, Mata Atlântica, Caatinga, Pampa e Pantanal',
+     exp:'Amazônia: maior, equatorial, rio Amazonas. Cerrado: savana, planalto central, nascentes do Brasil. Mata Atlântica: litoral, mais ameaçado. Caatinga: semiárido nordestino. Pampa: RS, campos. Pantanal: planície de inundação, MT/MS.',
+     example:'ES: Mata Atlântica. BA/nordeste interior: Caatinga. MT: Cerrado + Pantanal.',
+     trap:'O Cerrado é chamado de "berço das águas" pois abriga nascentes dos principais rios brasileiros.'},
+    {name:'Espírito Santo — Divisão Territorial',short:'ES tem 78 municípios divididos em regiões',
+     exp:'Vitória é a capital. Principais cidades: Vila Velha, Serra, Cariacica, Cachoeiro de Itapemirim, Linhares, Colatina. O ES é dividido em Região Metropolitana da Grande Vitória e demais regiões.',
+     example:'Grande Vitória: Vitória, Vila Velha, Serra, Cariacica, Viana, Guarapari, Fundão.',
+     trap:'Vila Velha é mais populosa que Vitória, mas Vitória é a capital.'},
+  ],
+  'História':[
+    {name:'Linha do Tempo Brasil',short:'Colônia (1500-1822) → Império (1822-1889) → República',
+     exp:'Colonial: exploração do pau-brasil e açúcar, depois ouro e diamante. Império: independência em 1822 (D. Pedro I), Regência, D. Pedro II (abolição 1888). República: Velha (oligarquias), Vargas, Democracia, Ditadura (1964-1985), Nova República.',
+     example:'1500 Descobrimento → 1822 Independência → 1888 Lei Áurea → 1889 República',
+     trap:'A Lei Áurea (1888) veio ANTES da Proclamação da República (1889), não depois.'},
+    {name:'Espírito Santo na História',short:'Capitania de Vasco Coutinho (1534), café, imigração, industrialização',
+     exp:'1534: criação da Capitania. Ciclo do café (séc. XIX): imigração italiana e alemã. Séc. XX: industrialização com CST (siderurgia) e CVRD (mineração). Crise política dos anos 1990-2000. Tragédia do Rio Doce (2015).',
+     example:'Grande Vitória industrializada a partir de 1970 com projetos nacionais.',
+     trap:'A imigração europeia para o ES foi predominantemente italiana (especialmente para o interior) e alemã (sul do estado).'},
+  ],
+};
+
+const ACHIEVEMENTS = [
+  {id:'first_mission',name:'Primeira Missão',icon:'🎯',desc:'Completou a primeira missão'},
+  {id:'q50',name:'50 Questões',icon:'📝',desc:'Respondeu 50 questões'},
+  {id:'q100',name:'100 Questões',icon:'📋',desc:'Respondeu 100 questões'},
+  {id:'q500',name:'500 Questões',icon:'📚',desc:'Respondeu 500 questões'},
+  {id:'streak7',name:'7 Dias Seguidos',icon:'🔥',desc:'7 dias de estudo consecutivos'},
+  {id:'streak15',name:'15 Dias Seguidos',icon:'⚡',desc:'15 dias consecutivos'},
+  {id:'streak30',name:'30 Dias Seguidos',icon:'💎',desc:'30 dias consecutivos'},
+  {id:'master_crase',name:'Mestre da Crase',icon:'✍️',desc:'100% em questões de crase'},
+  {id:'master_pct',name:'Mestre da Porcentagem',icon:'🔢',desc:'100% em questões de porcentagem'},
+  {id:'patrulheiro_es',name:'Patrulheiro do ES',icon:'🗺️',desc:'Dominou tópicos do Espírito Santo'},
+  {id:'historico',name:'Historiador de Combate',icon:'📜',desc:'Dominou questões de história'},
+  {id:'simulado_done',name:'Sobrevivente do Simulado',icon:'⚔️',desc:'Completou um simulado'},
+  {id:'simulado_pass',name:'Aprovado no Simulado',icon:'🏆',desc:'Aprovado em simulado'},
+  {id:'essay_done',name:'Redação Entregue',icon:'📄',desc:'Entregou uma redação'},
+  {id:'error_hunter',name:'Caçador de Erros',icon:'🎪',desc:'Revisou 20 questões erradas'},
+  {id:'virada',name:'Virada de Matéria',icon:'🚀',desc:'Melhorou 30%+ em uma matéria fraca'},
+];
+
+// ============================================================
+// STATE
+// ============================================================
+function loadState(){
+  const s = localStorage.getItem('pmes2026_state');
+  if(s) return JSON.parse(s);
+  return {
+    name:'Soldado',
+    xp:0,
+    level:1,
+    questionsAnswered:0,
+    questionsCorrect:0,
+    streakDays:1,
+    lastStudyDate:new Date().toDateString(),
+    disciplineStats:{
+      'Português':{answered:0,correct:0},
+      'Raciocínio Lógico':{answered:0,correct:0},
+      'Geografia':{answered:0,correct:0},
+      'História':{answered:0,correct:0},
+    },
+    errors:{},
+    achievements:[],
+    simuladoHistory:[],
+    essayHistory:[],
+    missionsCompleted:[],
+    topicsCompleted:[],
+  };
+}
+function saveState(){localStorage.setItem('pmes2026_state',JSON.stringify(STATE))}
+let STATE = loadState();
+
+// ============================================================
+// HELPERS
+// ============================================================
+function getLevelInfo(xp){
+  let lv = LEVELS[0];
+  for(let l of LEVELS){ if(xp>=l.xp) lv=l; else break; }
+  return lv;
+}
+function getNextLevel(xp){
+  const idx = LEVELS.findIndex(l=>l.xp>xp);
+  return idx>0 ? LEVELS[idx] : LEVELS[LEVELS.length-1];
+}
+function pct(correct,total){return total>0?Math.round(correct/total*100):0}
+function shuffle(arr){return [...arr].sort(()=>Math.random()-.5)}
+function getDiscTag(disc){
+  if(disc==='Português') return '<span class="tag tag-port">Português</span>';
+  if(disc==='Raciocínio Lógico') return '<span class="tag tag-rlm">RLM</span>';
+  if(disc==='Geografia') return '<span class="tag tag-geo">Geografia</span>';
+  if(disc==='História') return '<span class="tag tag-hist">História</span>';
+  return '';
+}
+
+function addXP(amount){
+  const prevLevel = getLevelInfo(STATE.xp).level;
+  STATE.xp += amount;
+  const newLevel = getLevelInfo(STATE.xp).level;
+  saveState();
+  if(newLevel > prevLevel){
+    const lv = getLevelInfo(STATE.xp);
+    STATE.level = lv.level;
+    saveState();
+    showLevelUp(lv);
+  }
+}
+
+function showLevelUp(lv){
+  document.getElementById('levelup-rank').textContent = lv.name;
+  document.getElementById('levelup-msg').textContent = lv.msg;
+  document.getElementById('levelup-overlay').classList.remove('hidden');
+}
+function closeLevelUp(){
+  document.getElementById('levelup-overlay').classList.add('hidden');
+}
+
+function checkAchievement(id){
+  if(!STATE.achievements.includes(id)){
+    STATE.achievements.push(id);
+    saveState();
+  }
+}
+
+function updateDailyStreak(){
+  const today = new Date().toDateString();
+  if(STATE.lastStudyDate !== today){
+    const yesterday = new Date(Date.now()-86400000).toDateString();
+    if(STATE.lastStudyDate === yesterday){
+      STATE.streakDays++;
+    } else {
+      STATE.streakDays = 1;
+    }
+    STATE.lastStudyDate = today;
+    saveState();
+  }
+  if(STATE.streakDays>=7) checkAchievement('streak7');
+  if(STATE.streakDays>=15) checkAchievement('streak15');
+  if(STATE.streakDays>=30) checkAchievement('streak30');
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showScreen(name, extra){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  const nb = document.getElementById('nav-'+name);
+  if(nb) nb.classList.add('active');
+  
+  if(name==='dashboard') renderDashboard();
+  if(name==='missions') renderMissions();
+  if(name==='review') renderReview();
+  if(name==='profile') renderProfile();
+  if(name==='library') renderLibrary();
+  if(name==='essay') renderEssay();
+  if(name==='admin') renderAdmin();
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function renderDashboard(){
+  updateDailyStreak();
+  const lv = getLevelInfo(STATE.xp);
+  const nextLv = getNextLevel(STATE.xp);
+  const xpForNext = nextLv.xp - lv.xp;
+  const xpProgress = STATE.xp - lv.xp;
+  const xpPct = xpForNext>0 ? Math.round(xpProgress/xpForNext*100) : 100;
+  
+  const totalAns = STATE.questionsAnswered;
+  const totalCorr = STATE.questionsCorrect;
+  const totalPct = pct(totalCorr, totalAns);
+  
+  const ds = STATE.disciplineStats;
+  let best='—', worst='—', bestPct=0, worstPct=101;
+  for(const [k,v] of Object.entries(ds)){
+    const p = pct(v.correct,v.answered);
+    if(v.answered>0 && p>bestPct){bestPct=p;best=k;}
+    if(v.answered>0 && p<worstPct){worstPct=p;worst=k;}
+  }
+  
+  const riskDiscs = Object.entries(ds).filter(([k,v])=>v.answered>0 && pct(v.correct,v.answered)<30);
+  
+  let streakHtml = '';
+  for(let i=1;i<=7;i++){
+    const active = i<=Math.min(STATE.streakDays,7);
+    streakHtml+=`<div class="streak-day ${active?'streak-active':'streak-inactive'}">${i}</div>`;
+  }
+  
+  let riskHtml = '';
+  if(totalAns>10 && totalPct<50) riskHtml+=`<div class="risk-alert">⚠️ Alerta: aproveitamento geral abaixo de 50% (${totalPct}%). Intensifique os estudos!</div>`;
+  for(const [disc] of riskDiscs) riskHtml+=`<div class="risk-alert">🚨 Disciplina crítica: ${disc} abaixo de 30%! Treine agora.</div>`;
+  
+  document.getElementById('dash-content').innerHTML = `
+    <div class="dash-hero">
+      <div class="level-badge"><span class="rank">LV ${lv.level} — ${lv.name}</span></div>
+      <div class="player-name">${STATE.name}</div>
+      <div style="font-size:12px;color:var(--white-dim);margin-bottom:8px">${STATE.xp} XP total</div>
+      <div class="xp-bar-wrap"><div class="xp-bar" style="width:${xpPct}%"></div></div>
+      <div style="font-size:11px;color:var(--white-dim);text-align:right;margin-top:2px">${xpProgress}/${xpForNext} XP para LV ${nextLv.level}</div>
+      <div class="stat-row">
+        <div class="stat-item"><div class="stat-val">${totalAns}</div><div class="stat-lbl">Questões</div></div>
+        <div class="stat-item"><div class="stat-val">${totalPct}%</div><div class="stat-lbl">Acertos</div></div>
+        <div class="stat-item"><div class="stat-val">${STATE.streakDays}🔥</div><div class="stat-lbl">Sequência</div></div>
+        <div class="stat-item"><div class="stat-val">${STATE.missionsCompleted.length}</div><div class="stat-lbl">Missões</div></div>
+      </div>
+    </div>
+    
+    ${riskHtml}
+    
+    <div class="section-label">Sequência de estudo (dias)</div>
+    <div class="streaks">${streakHtml}</div>
+    
+    <div class="section-label">Missão diária</div>
+    <div class="card card-gold" style="margin:0 16px 12px">
+      <div style="font-size:11px;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">🎯 MISSÃO DO DIA</div>
+      <div style="font-size:14px;color:var(--white);margin-bottom:12px">Responda 10 questões e acerte pelo menos 70%</div>
+      <div class="progress-bar-wrap"><div class="progress-bar" style="width:${Math.min(totalAns%10*10,100)}%"></div></div>
+      <div style="font-size:11px;color:var(--white-dim);margin-top:4px">${totalAns%10}/10 questões hoje</div>
+    </div>
+    
+    <div style="padding:0 16px;display:flex;flex-direction:column;gap:10px">
+      <button class="btn-primary" onclick="startMode('quick')">⚡ MISSÃO RÁPIDA — 5 Questões</button>
+      <button class="btn-primary btn-gold" onclick="startMode('simulado')">🎖️ SIMULADO PMES COMPLETO</button>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <button class="btn-primary btn-outline" onclick="showScreen('review')" style="font-size:12px;padding:10px">🎯 Revisar Erros</button>
+        <button class="btn-primary btn-outline" onclick="showScreen('essay')" style="font-size:12px;padding:10px">📝 Redação</button>
+      </div>
+    </div>
+    
+    <div class="section-label">Performance por disciplina</div>
+    <div style="padding:0 16px">
+      ${Object.entries(ds).map(([k,v])=>{
+        const p=pct(v.correct,v.answered);
+        const cl = p>=50?'pct-ok':p>=30?'pct-warn':'pct-fail';
+        return `<div class="card" style="margin:0 0 8px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <div style="font-size:13px;font-weight:700;color:var(--white)">${k}</div>
+            <div class="disc-pct ${cl}" style="font-size:16px">${p}%</div>
+          </div>
+          <div class="progress-bar-wrap"><div class="progress-bar" style="width:${p}%;background:${p>=50?'var(--success)':p>=30?'var(--warning)':'var(--danger)'}"></div></div>
+          <div style="font-size:11px;color:var(--white-dim);margin-top:4px">${v.correct}/${v.answered} questões</div>
+        </div>`;
+      }).join('')}
+    </div>
+    
+    <div class="motiv-msg">"${getLevelInfo(STATE.xp).msg}"</div>
+    
+    <div style="padding:0 16px 8px;text-align:center">
+      <button onclick="showScreen('admin')" style="background:none;border:none;color:#444;font-size:11px;cursor:pointer;text-decoration:underline">⚙️ Admin</button>
+    </div>
+  `;
+}
+
+// ============================================================
+// MISSIONS
+// ============================================================
+function renderMissions(){
+  const missions = [
+    {id:'port',icon:'📖',title:'BASE 01',sub:'Língua Portuguesa',color:'tag-port',mode:'discipline',disc:'Português'},
+    {id:'rlm',icon:'🔢',title:'BASE 02',sub:'Raciocínio Lógico',color:'tag-rlm',mode:'discipline',disc:'Raciocínio Lógico'},
+    {id:'geo',icon:'🌍',title:'BASE 03',sub:'Geografia',color:'tag-geo',mode:'discipline',disc:'Geografia'},
+    {id:'hist',icon:'📜',title:'BASE 04',sub:'História',color:'tag-hist',mode:'discipline',disc:'História'},
+    {id:'essay',icon:'✍️',title:'BASE 05',sub:'Redação em Campo',color:'',mode:'essay',disc:''},
+    {id:'boss',icon:'⚔️',title:'BOSS FIGHT',sub:'Desafio Final Misto',color:'',mode:'boss',disc:''},
+  ];
+  
+  const subMissions = [
+    {id:'sm1',icon:'🔍',title:'Patrulha da Interpretação',disc:'Português',topic:'Interpretação de Texto'},
+    {id:'sm2',icon:'✍️',title:'Operação Crase',disc:'Português',topic:'Crase'},
+    {id:'sm3',icon:'🗓️',title:'Batalha da Concordância',disc:'Português',topic:'Concordância Verbal'},
+    {id:'sm4',icon:'💯',title:'Operação Porcentagem',disc:'Raciocínio Lógico',topic:'Porcentagem'},
+    {id:'sm5',icon:'🧮',title:'Tabela Verdade em Campo',disc:'Raciocínio Lógico',topic:'Proposições Lógicas'},
+    {id:'sm6',icon:'💰',title:'Missão Juros',disc:'Raciocínio Lógico',topic:'Juros Simples'},
+    {id:'sm7',icon:'🌿',title:'Defesa da Mata Atlântica',disc:'Geografia',topic:'Biomas'},
+    {id:'sm8',icon:'💧',title:'Operação Hidrografia',disc:'Geografia',topic:'Hidrografia'},
+    {id:'sm9',icon:'🏛️',title:'Linha do Tempo Colonial',disc:'História',topic:'Brasil Colonial'},
+    {id:'sm10',icon:'⭐',title:'Era Vargas em Alerta',disc:'História',topic:'Era Vargas'},
+  ];
+  
+  document.getElementById('missions-content').innerHTML = `
+    <div class="section-label">Bases de operação</div>
+    <div class="mission-grid">
+      ${missions.map(m=>{
+        const done = m.mode==='essay' ? STATE.essayHistory.length>0 :
+                     m.mode==='boss' ? STATE.missionsCompleted.includes('boss') :
+                     STATE.missionsCompleted.includes(m.id);
+        return `<div class="mission-card ${done?'completed':''}" onclick="${m.mode==='essay'?"showScreen('essay')":m.mode==='boss'?"startMode('boss')":`startMode('discipline','${m.disc}')`}">
+          ${done?'<div class="mission-badge badge-ok">✓</div>':''}
+          <div class="mission-icon">${m.icon}</div>
+          <div class="mission-title">${m.title}</div>
+          <div class="mission-sub">${m.sub}</div>
+        </div>`;
+      }).join('')}
+    </div>
+    
+    <div class="section-label">Sub-missões por tópico</div>
+    <div style="padding:0 16px;display:flex;flex-direction:column;gap:8px">
+      ${subMissions.map(sm=>{
+        const done = STATE.missionsCompleted.includes(sm.id);
+        return `<div class="mission-card" style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:10px;cursor:pointer" onclick="startTopicMission('${sm.disc}','${sm.topic}','${sm.id}')">
+          <div style="font-size:22px">${sm.icon}</div>
+          <div style="flex:1">
+            <div style="font-size:13px;font-weight:700;color:${done?'var(--gold)':'var(--white)'}">${sm.title}</div>
+            <div style="font-size:11px;color:var(--white-dim);margin-top:2px">${sm.disc} · ${sm.topic}</div>
+          </div>
+          ${done?'<span style="color:var(--gold);font-size:18px">✓</span>':'<span style="color:var(--white-dim);font-size:14px">▶</span>'}
+        </div>`;
+      }).join('')}
+    </div>
+    
+    <div class="section-label">Modos de treino</div>
+    <div class="mode-grid">
+      <div class="mode-card" onclick="startMode('quick')">
+        <div class="mode-icon">⚡</div>
+        <div class="mode-title">Missão Rápida</div>
+        <div class="mode-desc">5 questões, feedback imediato, XP garantido</div>
+      </div>
+      <div class="mode-card" onclick="startMode('patrol')">
+        <div class="mode-icon">🔭</div>
+        <div class="mode-title">Patrulha</div>
+        <div class="mode-desc">10 questões por tópico, com explicações</div>
+      </div>
+      <div class="mode-card" onclick="startMode('boss')">
+        <div class="mode-icon">💀</div>
+        <div class="mode-title">Boss Fight</div>
+        <div class="mode-desc">Desafio misto, recompensa máxima</div>
+      </div>
+      <div class="mode-card" onclick="startMode('gincana')">
+        <div class="mode-icon">🎪</div>
+        <div class="mode-title">Gincana</div>
+        <div class="mode-desc">V ou F, complete, identifique — treino diferente</div>
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================
+// QUESTION ENGINE
+// ============================================================
+let QS = {questions:[],current:0,correct:0,mode:'',disc:'',topicId:'',answers:[]};
+
+function startMode(mode, disc){
+  let pool = [...QUESTIONS];
+  let title = 'Missão';
+  let count = 10;
+  
+  if(mode==='quick'){pool=shuffle(QUESTIONS).slice(0,5);count=5;title='⚡ Missão Rápida';}
+  else if(mode==='discipline' && disc){pool=shuffle(QUESTIONS.filter(q=>q.disc===disc));count=Math.min(10,pool.length);pool=pool.slice(0,count);title=`📋 Patrulha — ${disc}`;}
+  else if(mode==='patrol'){pool=shuffle(QUESTIONS).slice(0,10);count=10;title='🔭 Patrulha de Estudo';}
+  else if(mode==='boss'){pool=shuffle(QUESTIONS).slice(0,15);count=15;title='💀 Boss Fight';}
+  else if(mode==='simulado'){return startSimulado();}
+  else if(mode==='gincana'){return startGincana();}
+  else {pool=shuffle(QUESTIONS).slice(0,10);count=10;}
+  
+  pool = pool.slice(0,count);
+  QS = {questions:pool,current:0,correct:0,mode,disc:disc||'',topicId:'',answers:[]};
+  document.getElementById('question-mode-title').textContent = title;
+  showScreen('question');
+  renderQuestion();
+}
+
+function startTopicMission(disc, topic, topicId){
+  const pool = shuffle(QUESTIONS.filter(q=>q.disc===disc && q.topic===topic));
+  const qs = pool.length>0 ? pool : shuffle(QUESTIONS.filter(q=>q.disc===disc)).slice(0,5);
+  QS = {questions:qs.slice(0,Math.min(8,qs.length)),current:0,correct:0,mode:'topic',disc,topicId,answers:[]};
+  document.getElementById('question-mode-title').textContent = `${disc} · ${topic}`;
+  showScreen('question');
+  renderQuestion();
+}
+
+function renderQuestion(){
+  if(QS.current >= QS.questions.length){return showMissionResult();}
+  const q = QS.questions[QS.current];
+  const num = QS.current+1;
+  const total = QS.questions.length;
+  
+  document.getElementById('question-content').innerHTML = `
+    <div class="question-wrap">
+      <div class="q-header">
+        <div class="q-counter">Questão ${num}/${total}</div>
+        <div class="timer-badge" id="timer-badge">⏱ ${getTimeForMode()}</div>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar" style="width:${(num-1)/total*100}%"></div></div>
+      <div style="margin-top:14px">
+        <div class="q-discipline">${q.disc}</div>
+        <div class="q-topic">${q.topic} · ${q.diff==='facil'?'⭐ Fácil':q.diff==='medio'?'⭐⭐ Médio':'⭐⭐⭐ Difícil'} · +${q.xp} XP</div>
+        <div class="q-text">${q.text}</div>
+        <div class="options" id="options-wrap">
+          ${q.opts.map((opt,i)=>`<button class="option" onclick="selectOption(${i})" id="opt-${i}">
+            <div class="opt-letter">${'ABCDE'[i]}</div>
+            <div class="opt-text">${opt.slice(3)}</div>
+          </button>`).join('')}
+        </div>
+        <div id="feedback-wrap"></div>
+      </div>
+    </div>
+  `;
+  startTimer();
+}
+
+let timerInterval;
+let timeLeft;
+function getTimeForMode(){
+  if(QS.mode==='quick') return '30s';
+  if(QS.mode==='boss') return '45s';
+  return '60s';
+}
+function startTimer(){
+  clearInterval(timerInterval);
+  const secs = QS.mode==='quick'?30:QS.mode==='boss'?45:60;
+  timeLeft = secs;
+  timerInterval = setInterval(()=>{
+    timeLeft--;
+    const el = document.getElementById('timer-badge');
+    if(el) el.textContent = `⏱ ${timeLeft}s`;
+    if(timeLeft<=0){clearInterval(timerInterval);autoSelectWrong();}
+  },1000);
+}
+function autoSelectWrong(){
+  const q = QS.questions[QS.current];
+  showFeedback(-1, q);
+}
+
+function selectOption(i){
+  clearInterval(timerInterval);
+  const q = QS.questions[QS.current];
+  document.querySelectorAll('.option').forEach(o=>o.disabled=true);
+  showFeedback(i, q);
+}
+
+function showFeedback(selected, q){
+  const correct = q.ans;
+  const isCorrect = selected === correct;
+  
+  if(isCorrect){
+    QS.correct++;
+    addXP(q.xp);
+    STATE.questionsCorrect++;
+    if(STATE.disciplineStats[q.disc]) STATE.disciplineStats[q.disc].correct++;
+    // remove from errors if was there
+    if(STATE.errors[q.id]){
+      STATE.errors[q.id].streak = (STATE.errors[q.id].streak||0)+1;
+      if(STATE.errors[q.id].streak>=3) delete STATE.errors[q.id];
+    }
+  } else {
+    // log error
+    STATE.errors[q.id] = {qid:q.id,disc:q.disc,topic:q.topic,text:q.text,selected,correct,streak:0,nextReview:Date.now()};
+    addXP(0);
+  }
+  
+  STATE.questionsAnswered++;
+  if(STATE.disciplineStats[q.disc]) STATE.disciplineStats[q.disc].answered++;
+  QS.answers.push({qid:q.id,disc:q.disc,correct:isCorrect,selected});
+  
+  if(STATE.questionsAnswered>=50) checkAchievement('q50');
+  if(STATE.questionsAnswered>=100) checkAchievement('q100');
+  if(STATE.questionsAnswered>=500) checkAchievement('q500');
+  saveState();
+  
+  // color options
+  if(selected>=0){
+    document.getElementById(`opt-${selected}`).classList.add(isCorrect?'correct':'wrong');
+  }
+  if(!isCorrect && correct>=0){
+    document.getElementById(`opt-${correct}`)?.classList.add('correct');
+  }
+  
+  document.getElementById('feedback-wrap').innerHTML = `
+    <div class="feedback-box ${isCorrect?'feedback-correct':'feedback-wrong'}">
+      ${isCorrect?'✅ Correto! +'+q.xp+' XP':'❌ '+(selected<0?'Tempo esgotado! ':'Errado! ')+('A correta era '+('ABCDE'[correct])+'.')}
+      ${!isCorrect||QS.mode==='patrol'||QS.mode==='topic'?`<div style="margin-top:8px;font-size:12px;opacity:.9">${q.exp}</div>`:''}
+    </div>
+    <button class="btn-next" onclick="nextQuestion()">${QS.current+1<QS.questions.length?'PRÓXIMA QUESTÃO ▶':'VER RESULTADO'}</button>
+  `;
+}
+
+function nextQuestion(){
+  QS.current++;
+  renderQuestion();
+}
+
+function exitQuestion(){
+  clearInterval(timerInterval);
+  showScreen('missions');
+}
+
+// ============================================================
+// MISSION RESULT
+// ============================================================
+function showMissionResult(){
+  clearInterval(timerInterval);
+  const total = QS.questions.length;
+  const correct = QS.correct;
+  const percentage = pct(correct, total);
+  const xpBonus = QS.mode==='boss'?150:QS.mode==='simulado'?200:50;
+  
+  if(QS.topicId) STATE.missionsCompleted.push(QS.topicId);
+  checkAchievement('first_mission');
+  addXP(xpBonus);
+  saveState();
+  
+  const lv = getLevelInfo(STATE.xp);
+  
+  document.getElementById('result-content').innerHTML = `
+    <div style="min-height:100vh;padding:20px 0 80px">
+      <div class="result-hero">
+        <div style="font-size:50px;margin-bottom:12px">${percentage>=70?'🏆':percentage>=50?'⚔️':'💪'}</div>
+        <div class="result-status ${percentage>=70?'status-approved':percentage>=50?'status-warning':'status-failed'}">
+          ${percentage>=70?'MISSÃO CUMPRIDA!':percentage>=50?'MISSÃO PARCIAL':'CONTINUAR TREINANDO'}
+        </div>
+        <div style="font-size:16px;color:var(--white-dim);margin:8px 0">${correct}/${total} acertos · ${percentage}%</div>
+        <div class="xp-gain">+${xpBonus} XP de missão</div>
+        <div style="font-size:13px;color:var(--white-dim)">LV ${lv.level} — ${lv.name}</div>
+      </div>
+      
+      <div style="padding:0 16px">
+        <div class="card card-green">
+          <div style="font-size:12px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">📊 Resultado por Disciplina</div>
+          ${['Português','Raciocínio Lógico','Geografia','História'].map(disc=>{
+            const discQs = QS.answers.filter(a=>a.disc===disc);
+            if(discQs.length===0) return '';
+            const dCorr = discQs.filter(a=>a.correct).length;
+            const dp = pct(dCorr,discQs.length);
+            return `<div style="margin-bottom:8px">
+              <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px">
+                <span style="color:var(--white)">${disc}</span>
+                <span class="${dp>=50?'pct-ok':dp>=30?'pct-warn':'pct-fail'}">${dCorr}/${discQs.length} (${dp}%)</span>
+              </div>
+              <div class="progress-bar-wrap"><div class="progress-bar" style="width:${dp}%;background:${dp>=50?'var(--success)':dp>=30?'var(--warning)':'var(--danger)'}"></div></div>
+            </div>`;
+          }).join('')}
+        </div>
+        
+        ${percentage>=70?`<div class="motiv-msg">"Missão cumprida. Sua disciplina está mostrando resultados."</div>`:
+          `<div class="risk-alert">💡 Erro registrado. Use a revisão inteligente para transformar fraqueza em força.</div>`}
+        
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px">
+          <button class="btn-primary" onclick="showScreen('missions')">🗺️ VOLTAR AO MAPA</button>
+          <button class="btn-primary btn-gold" onclick="startMode('quick')">⚡ NOVA MISSÃO RÁPIDA</button>
+          ${Object.keys(STATE.errors).length>0?`<button class="btn-primary btn-outline" onclick="showScreen('review')">🎯 TREINAR ERROS AGORA</button>`:''}
+        </div>
+      </div>
+    </div>
+  `;
+  showScreen('result');
+  document.getElementById('nav-missions').classList.add('active');
+}
+
+// ============================================================
+// SIMULADO
+// ============================================================
+let SIMULADO = {questions:[],current:0,answers:[],timerInterval:null,totalTime:0};
+
+function startSimulado(){
+  const port = shuffle(QUESTIONS.filter(q=>q.disc==='Português')).slice(0,Math.min(20,QUESTIONS.filter(q=>q.disc==='Português').length));
+  const rlm = shuffle(QUESTIONS.filter(q=>q.disc==='Raciocínio Lógico')).slice(0,Math.min(20,QUESTIONS.filter(q=>q.disc==='Raciocínio Lógico').length));
+  const geo = shuffle(QUESTIONS.filter(q=>q.disc==='Geografia')).slice(0,Math.min(20,QUESTIONS.filter(q=>q.disc==='Geografia').length));
+  const hist = shuffle(QUESTIONS.filter(q=>q.disc==='História')).slice(0,Math.min(20,QUESTIONS.filter(q=>q.disc==='História').length));
+  const all = [...port,...rlm,...geo,...hist];
+  
+  SIMULADO = {questions:all,current:0,answers:[],totalTime:0};
+  SIMULADO.timerInterval = setInterval(()=>SIMULADO.totalTime++, 1000);
+  
+  document.getElementById('question-mode-title').textContent = '🎖️ SIMULADO PMES';
+  showScreen('question');
+  renderSimuladoQuestion();
+}
+
+function renderSimuladoQuestion(){
+  if(SIMULADO.current >= SIMULADO.questions.length){return showSimuladoResult();}
+  clearInterval(timerInterval);
+  const q = SIMULADO.questions[SIMULADO.current];
+  const num = SIMULADO.current+1;
+  const total = SIMULADO.questions.length;
+  const mins = Math.floor(SIMULADO.totalTime/60);
+  const secs = SIMULADO.totalTime%60;
+  
+  document.getElementById('question-content').innerHTML = `
+    <div class="question-wrap">
+      <div class="q-header">
+        <div class="q-counter">${num}/${total}</div>
+        <div class="timer-badge">⏱ ${mins}:${secs.toString().padStart(2,'0')}</div>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar" style="width:${(num-1)/total*100}%"></div></div>
+      <div style="margin-top:14px">
+        <div class="q-discipline">${q.disc}</div>
+        <div class="q-topic">${q.topic}</div>
+        <div class="q-text">${q.text}</div>
+        <div class="options" id="options-wrap">
+          ${q.opts.map((opt,i)=>`<button class="option" onclick="selectSimuladoOption(${i})" id="sopt-${i}">
+            <div class="opt-letter">${'ABCDE'[i]}</div>
+            <div class="opt-text">${opt.slice(3)}</div>
+          </button>`).join('')}
+        </div>
+        <div id="feedback-wrap"></div>
+      </div>
+    </div>
+  `;
+}
+
+function selectSimuladoOption(i){
+  const q = SIMULADO.questions[SIMULADO.current];
+  document.querySelectorAll('.option').forEach(o=>o.disabled=true);
+  document.getElementById(`sopt-${i}`).classList.add('selected');
+  
+  const isCorrect = i === q.ans;
+  SIMULADO.answers.push({qid:q.id,disc:q.disc,correct:isCorrect,selected:i});
+  
+  if(isCorrect){ STATE.questionsCorrect++; if(STATE.disciplineStats[q.disc]) STATE.disciplineStats[q.disc].correct++; }
+  else { STATE.errors[q.id] = {qid:q.id,disc:q.disc,topic:q.topic,text:q.text,selected:i,correct:q.ans,streak:0}; }
+  STATE.questionsAnswered++;
+  if(STATE.disciplineStats[q.disc]) STATE.disciplineStats[q.disc].answered++;
+  saveState();
+  
+  document.getElementById(`sopt-${q.ans}`)?.classList.add('correct');
+  if(!isCorrect) document.getElementById(`sopt-${i}`)?.classList.add('wrong');
+  
+  document.getElementById('feedback-wrap').innerHTML = `
+    <button class="btn-next" onclick="nextSimuladoQuestion()">${SIMULADO.current+1<SIMULADO.questions.length?'PRÓXIMA ▶':'VER RESULTADO'}</button>
+  `;
+}
+
+function nextSimuladoQuestion(){SIMULADO.current++;renderSimuladoQuestion();}
+
+function showSimuladoResult(){
+  clearInterval(SIMULADO.timerInterval);
+  const total = SIMULADO.questions.length;
+  const correct = SIMULADO.answers.filter(a=>a.correct).length;
+  const totalPct = pct(correct, total);
+  
+  const discResults = {};
+  for(const disc of ['Português','Raciocínio Lógico','Geografia','História']){
+    const discAns = SIMULADO.answers.filter(a=>a.disc===disc);
+    const dc = discAns.filter(a=>a.correct).length;
+    discResults[disc] = {correct:dc,total:discAns.length,pct:pct(dc,discAns.length)};
+  }
+  
+  const failDiscs = Object.entries(discResults).filter(([k,v])=>v.pct<30).map(([k])=>k);
+  const warnDiscs = Object.entries(discResults).filter(([k,v])=>v.pct>=30&&v.pct<50).map(([k])=>k);
+  
+  let status, statusClass, statusMsg;
+  if(totalPct<50){status='REPROVADO — NOTA GERAL';statusClass='status-failed';statusMsg='Sua nota total ficou abaixo de 50%. Intensifique o estudo geral.';}
+  else if(failDiscs.length>0){status='REPROVADO — DISCIPLINA CRÍTICA';statusClass='status-failed';statusMsg=`Atenção: ${failDiscs.join(', ')} abaixo de 30%. Isso reprova mesmo com boa nota geral.`;}
+  else if(warnDiscs.length>0){status='APROVADO ⚠️ ZONA DE RISCO';statusClass='status-warning';statusMsg=`Aprovado, mas ${warnDiscs.join(', ')} está próxima do limite mínimo.`;}
+  else{status='APROVADO NO TREINO! 🏆';statusClass='status-approved';statusMsg='Excelente! Você estaria aprovado com essa performance.';}
+  
+  addXP(totalPct>=50?300:200);
+  checkAchievement('simulado_done');
+  if(totalPct>=50&&failDiscs.length===0) checkAchievement('simulado_pass');
+  STATE.simuladoHistory.push({date:new Date().toLocaleDateString('pt-BR'),total:totalPct,discResults});
+  saveState();
+  
+  const mins = Math.floor(SIMULADO.totalTime/60);
+  const secs = SIMULADO.totalTime%60;
+  
+  document.getElementById('result-content').innerHTML = `
+    <div style="min-height:100vh;padding-bottom:80px">
+      <div class="result-hero">
+        <div style="font-size:50px;margin-bottom:12px">${totalPct>=50&&failDiscs.length===0?'🏆':totalPct>=50?'⚠️':'❌'}</div>
+        <div class="result-status ${statusClass}">${status}</div>
+        <div style="font-size:18px;font-weight:800;color:var(--white);margin:8px 0">${correct}/${total} acertos · ${totalPct}%</div>
+        <div style="font-size:13px;color:var(--white-dim)">Tempo: ${mins}min ${secs}s</div>
+        <div class="xp-gain">+${totalPct>=50?300:200} XP</div>
+      </div>
+      
+      <div style="padding:0 16px">
+        <div class="card" style="margin-bottom:12px">
+          <div style="font-size:12px;font-weight:700;color:var(--gold);text-transform:uppercase;margin-bottom:12px">📊 Resultado por Disciplina</div>
+          ${Object.entries(discResults).map(([disc,v])=>{
+            const cl = v.pct>=50?'pct-ok':v.pct>=30?'pct-warn':'pct-fail';
+            const warn = v.pct<30?'🚨':v.pct<50?'⚠️':'✅';
+            return `<div class="disc-row" style="margin-bottom:8px">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                <div>
+                  <div class="disc-name">${warn} ${disc}</div>
+                  <div style="font-size:11px;color:var(--white-dim)">${v.correct}/${v.total} questões</div>
+                </div>
+                <div class="disc-pct ${cl}">${v.pct}%</div>
+              </div>
+              <div class="progress-bar-wrap"><div class="progress-bar" style="width:${v.pct}%;background:${v.pct>=50?'var(--success)':v.pct>=30?'var(--warning)':'var(--danger)'}"></div></div>
+              ${v.pct<30?`<div style="font-size:11px;color:var(--danger);margin-top:4px">⚠️ Abaixo do mínimo de 30% — REPROVAÇÃO</div>`:''}
+              ${v.pct>=30&&v.pct<50?`<div style="font-size:11px;color:var(--warning);margin-top:4px">⚡ Zona de risco — mínimo recomendado 50%</div>`:''}
+            </div>`;
+          }).join('')}
+        </div>
+        
+        <div class="card card-gold">
+          <div style="font-size:12px;font-weight:700;color:var(--gold);margin-bottom:8px">🎯 DIAGNÓSTICO</div>
+          <div style="font-size:14px;color:var(--white);line-height:1.6">${statusMsg}</div>
+          ${failDiscs.length>0||warnDiscs.length>0?`
+          <div style="margin-top:12px;font-size:12px;color:var(--white-dim)">
+            <div style="font-weight:700;margin-bottom:4px">📋 Plano de Recuperação:</div>
+            ${failDiscs.map(d=>`<div>• ${d}: PRIORIDADE MÁXIMA — 2h/dia mínimo</div>`).join('')}
+            ${warnDiscs.map(d=>`<div>• ${d}: Atenção — reforce os tópicos mais fracos</div>`).join('')}
+          </div>`:''}
+        </div>
+        
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px">
+          <button class="btn-primary" onclick="showScreen('dashboard')">🏠 VOLTAR À BASE</button>
+          <button class="btn-primary btn-gold" onclick="showScreen('review')">🎯 TREINAR MEUS ERROS AGORA</button>
+          <button class="btn-primary btn-outline" onclick="startMode('simulado')">🔄 NOVO SIMULADO</button>
+        </div>
+      </div>
+    </div>
+  `;
+  showScreen('result');
+}
+
+// ============================================================
+// GINCANA
+// ============================================================
+const GINCANAS = [
+  {type:'vf',question:'A Lei Áurea foi assinada em 1888.',answer:true,exp:'Correto! A Lei Áurea foi assinada pela Princesa Isabel em 13 de maio de 1888.'},
+  {type:'vf',question:'Vitória é o município mais populoso do Espírito Santo.',answer:false,exp:'Falso! Vila Velha é o município mais populoso. Vitória é a capital, mas Vila Velha tem mais habitantes.'},
+  {type:'vf',question:'Em "Fui ao parque", o uso de "ao" está correto pois o artigo masculino não forma crase.',answer:true,exp:'Correto! Crase ocorre apenas com artigo feminino "a" + preposição "a". No masculino usa-se "ao" sem acento grave.'},
+  {type:'complete',question:'Complete: "Embora ______ muito, não foi aprovado." (verbo: estudar)',choices:['estudasse','estudou','estuda','teria estudado','estudaria'],answer:0,exp:'"Embora" exige verbo no Subjuntivo. A forma correta é "estudasse" (pretérito imperfeito do subjuntivo).'},
+  {type:'vf',question:'O bioma Cerrado é chamado de "berço das águas" pois abriga as nascentes dos principais rios brasileiros.',answer:true,exp:'Correto! O Cerrado abriga nascentes do São Francisco, Paraná, Tocantins e Araguaia.'},
+  {type:'complete',question:'Na proposição: P→Q, se P é FALSO e Q é FALSO, o resultado é:',choices:['Verdadeiro','Falso','Indeterminado','Contraditório','Impossível'],answer:0,exp:'Na condicional P→Q, quando o antecedente P é FALSO, o resultado é SEMPRE VERDADEIRO, independente de Q.'},
+  {type:'vf',question:'"Haviam muitos problemas a resolver" está correto gramaticalmente.',answer:false,exp:'Falso! "Haver" no sentido de "existir" é impessoal e fica no singular. Correto: "Havia muitos problemas".'},
+  {type:'complete',question:'O Rio Doce desemboca no Oceano Atlântico próximo a qual cidade capixaba?',choices:['Vitória','Colatina','Linhares','São Mateus','Cachoeiro'],answer:2,exp:'O Rio Doce deságua próximo a Linhares, no norte do Espírito Santo. É o principal rio do estado.'},
+];
+
+let GINC = {items:[], current:0, correct:0};
+
+function startGincana(){
+  GINC = {items:shuffle(GINCANAS).slice(0,6), current:0, correct:0};
+  document.getElementById('question-mode-title').textContent = '🎪 Gincana';
+  showScreen('question');
+  renderGincana();
+}
+
+function renderGincana(){
+  if(GINC.current >= GINC.items.length) return showGincanaResult();
+  const g = GINC.items[GINC.current];
+  const num = GINC.current+1;
+  const total = GINC.items.length;
+  
+  let optionsHtml = '';
+  if(g.type==='vf'){
+    optionsHtml = `
+      <button class="ginc-opt" onclick="answerGincana(true)">✅ VERDADEIRO</button>
+      <button class="ginc-opt" onclick="answerGincana(false)">❌ FALSO</button>
+    `;
+  } else {
+    optionsHtml = g.choices.map((c,i)=>`<button class="ginc-opt" onclick="answerGincana(${i})">${'ABCDE'[i]}) ${c}</button>`).join('');
+  }
+  
+  document.getElementById('question-content').innerHTML = `
+    <div class="question-wrap">
+      <div class="q-header">
+        <div class="q-counter">Gincana ${num}/${total}</div>
+        <div class="timer-badge">🎪 ${g.type==='vf'?'V ou F':'Escolha'}</div>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar" style="width:${(num-1)/total*100}%"></div></div>
+      <div style="margin-top:14px">
+        <div class="q-discipline" style="background:#1a002a;border-color:#8800ff;color:#cc88ff">🎪 GINCANA</div>
+        <div class="q-text" style="font-size:16px;font-weight:600">${g.question}</div>
+        <div id="ginc-opts">${optionsHtml}</div>
+        <div id="ginc-feedback"></div>
+      </div>
+    </div>
+  `;
+}
+
+function answerGincana(answer){
+  const g = GINC.items[GINC.current];
+  document.querySelectorAll('.ginc-opt').forEach(b=>b.disabled=true);
+  const isCorrect = answer === g.answer;
+  if(isCorrect){GINC.correct++;addXP(15);}
+  STATE.questionsAnswered++;
+  saveState();
+  
+  document.getElementById('ginc-feedback').innerHTML = `
+    <div class="feedback-box ${isCorrect?'feedback-correct':'feedback-wrong'}">
+      ${isCorrect?'✅ Correto! +15 XP':'❌ Errado!'}<br>
+      <div style="margin-top:6px;font-size:12px;opacity:.9">${g.exp}</div>
+    </div>
+    <button class="btn-next" onclick="nextGincana()">${GINC.current+1<GINC.items.length?'PRÓXIMA ▶':'VER RESULTADO'}</button>
+  `;
+}
+
+function nextGincana(){GINC.current++;renderGincana();}
+
+function showGincanaResult(){
+  const p = pct(GINC.correct, GINC.items.length);
+  addXP(50);
+  document.getElementById('result-content').innerHTML = `
+    <div style="min-height:100vh;padding:30px 16px 80px">
+      <div style="text-align:center;margin-bottom:24px">
+        <div style="font-size:60px">🎪</div>
+        <div class="result-status ${p>=70?'status-approved':'status-warning'}" style="margin:12px 0">GINCANA CONCLUÍDA</div>
+        <div style="font-size:18px;color:var(--white)">${GINC.correct}/${GINC.items.length} acertos · ${p}%</div>
+        <div class="xp-gain">+${50} XP de missão</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <button class="btn-primary" onclick="startGincana()">🔄 NOVA GINCANA</button>
+        <button class="btn-primary btn-outline" onclick="showScreen('missions')">🗺️ VOLTAR AO MAPA</button>
+      </div>
+    </div>
+  `;
+  showScreen('result');
+}
+
+// ============================================================
+// REVIEW
+// ============================================================
+function renderReview(){
+  const errors = Object.values(STATE.errors);
+  const sorted = errors.sort((a,b)=>(a.nextReview||0)-(b.nextReview||0));
+  
+  if(errors.length===0){
+    document.getElementById('review-content').innerHTML = `
+      <div style="text-align:center;padding:60px 24px">
+        <div style="font-size:60px;margin-bottom:16px">✅</div>
+        <div style="font-size:18px;font-weight:700;color:var(--green-neon);margin-bottom:8px">Sem erros pendentes!</div>
+        <div style="font-size:14px;color:var(--white-dim);margin-bottom:24px">Continue respondendo questões para alimentar a revisão inteligente.</div>
+        <button class="btn-primary" onclick="startMode('quick')">⚡ MISSÃO RÁPIDA</button>
+      </div>
+    `;
+    return;
+  }
+  
+  const due = sorted.filter(e=>!e.nextReview || e.nextReview <= Date.now());
+  
+  document.getElementById('review-content').innerHTML = `
+    <div class="review-list">
+      <div class="motiv-msg" style="margin:0 0 12px">"Erro registrado. Agora vamos transformar isso em ponto."</div>
+      <div style="font-size:12px;color:var(--white-dim);margin-bottom:12px">${due.length} questão(ões) para revisar hoje · ${errors.length} total</div>
+      ${sorted.slice(0,15).map(e=>{
+        const q = QUESTIONS.find(q=>q.id===e.qid);
+        if(!q) return '';
+        const isDue = !e.nextReview || e.nextReview <= Date.now();
+        return `<div class="review-item ${!isDue?'':''}">
+          <div class="review-disc">${e.disc} · ${e.topic} ${isDue?'• REVISAR AGORA':''}</div>
+          <div class="review-q">${q.text.slice(0,100)}...</div>
+          <div class="review-err">❌ Você marcou: ${q.opts[e.selected]?.slice(0,40)||'Tempo'}</div>
+          ${isDue?`<button class="btn-primary btn-outline" style="width:100%;margin-top:8px;font-size:12px;padding:8px" onclick="reviewQuestion('${e.qid}')">REVISAR ESTA QUESTÃO</button>`:''}
+        </div>`;
+      }).join('')}
+      ${due.length>0?`<button class="btn-primary btn-gold" onclick="startReviewSession()" style="margin-top:8px">🎯 REVISAR TODAS (${due.length})</button>`:''}
+    </div>
+  `;
+}
+
+function reviewQuestion(qid){
+  const q = QUESTIONS.find(q=>q.id===qid);
+  if(!q) return;
+  QS = {questions:[q],current:0,correct:0,mode:'review',disc:q.disc,topicId:'',answers:[]};
+  document.getElementById('question-mode-title').textContent = '🎯 Revisão';
+  showScreen('question');
+  renderQuestion();
+}
+
+function startReviewSession(){
+  const due = Object.values(STATE.errors).filter(e=>!e.nextReview||e.nextReview<=Date.now());
+  const qs = due.map(e=>QUESTIONS.find(q=>q.id===e.qid)).filter(Boolean);
+  if(qs.length===0) return;
+  QS = {questions:shuffle(qs).slice(0,10),current:0,correct:0,mode:'review',disc:'',topicId:'',answers:[]};
+  document.getElementById('question-mode-title').textContent = '🎯 Revisão Inteligente';
+  showScreen('question');
+  renderQuestion();
+}
+
+// ============================================================
+// ESSAY
+// ============================================================
+let essayState = {theme:null,text:'',checklist:{},timer:0,timerInterval:null,words:0};
+
+function renderEssay(){
+  const themeIdx = Math.floor(Math.random()*ESSAY_THEMES.length);
+  const theme = ESSAY_THEMES[themeIdx];
+  essayState.theme = theme;
+  essayState.timer = 0;
+  clearInterval(essayState.timerInterval);
+  essayState.timerInterval = setInterval(()=>{
+    essayState.timer++;
+    const el = document.getElementById('essay-timer');
+    if(el){ const m=Math.floor(essayState.timer/60),s=essayState.timer%60;el.textContent=`⏱ ${m}:${s.toString().padStart(2,'0')}`; }
+  },1000);
+  
+  const checks = ['Não fugiu do tema','Tem tese clara','Usa conectivos adequados','Tem repertório (dados, exemplos)','Tem conclusão/proposta','Respeita a norma culta','Texto coerente','Texto coeso'];
+  
+  document.getElementById('essay-content').innerHTML = `
+    <div class="essay-wrap">
+      <div class="essay-theme">
+        <div class="essay-theme-label">TEMA DA REDAÇÃO</div>
+        <div class="essay-theme-text">${theme.title}</div>
+        <div style="font-size:12px;color:var(--white-dim);margin-top:8px;line-height:1.5">${theme.context}</div>
+      </div>
+      
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div style="font-size:13px;font-weight:700;color:var(--white)">Sua redação</div>
+        <div id="essay-timer" style="background:#1a1a2a;border:1px solid var(--blue-light);color:var(--blue-light);font-size:13px;font-weight:700;padding:4px 10px;border-radius:8px">⏱ 0:00</div>
+      </div>
+      
+      <textarea class="essay-textarea" id="essay-text" placeholder="Estruture sua redação aqui...&#10;&#10;Introdução: apresente o tema e sua tese.&#10;Desenvolvimento 1: primeiro argumento com repertório.&#10;Desenvolvimento 2: segundo argumento.&#10;Conclusão: proposta de intervenção." oninput="updateEssay(this)"></textarea>
+      
+      <div class="word-counter" id="word-counter">0 palavras</div>
+      
+      <div class="section-label" style="margin:0 0 8px">Checklist de qualidade</div>
+      <div class="checklist-wrap">
+        ${checks.map((c,i)=>`<div class="check-item" onclick="toggleCheck(${i})" id="check-${i}">
+          <div class="check-box" id="checkb-${i}"></div>
+          <div class="check-text">${c}</div>
+        </div>`).join('')}
+      </div>
+      
+      <button class="btn-primary btn-gold" onclick="submitEssay()">📤 ENTREGAR REDAÇÃO</button>
+      
+      <div style="background:#0a1000;border:1px solid #3a5a0a;border-radius:10px;padding:12px;margin-top:12px">
+        <div style="font-size:11px;font-weight:700;color:var(--gold);margin-bottom:6px">📚 BANCO DE CONECTIVOS</div>
+        <div style="font-size:12px;color:var(--white-dim);line-height:1.8">
+          <b style="color:var(--white)">Adição:</b> além disso, ademais, outrossim<br>
+          <b style="color:var(--white)">Causa/Consequência:</b> portanto, logo, assim sendo<br>
+          <b style="color:var(--white)">Concessão:</b> embora, apesar de, ainda que<br>
+          <b style="color:var(--white)">Exemplificação:</b> por exemplo, a saber, como<br>
+          <b style="color:var(--white)">Conclusão:</b> conclui-se que, diante disso, em suma
+        </div>
+      </div>
+      
+      <div style="margin-top:12px;background:#1a0a0a;border:1px solid #3a1a1a;border-radius:10px;padding:10px;font-size:11px;color:var(--white-dim)">
+        ⚠️ A nota estimada é para treino. A correção oficial depende da banca examinadora.
+      </div>
+    </div>
+  `;
+}
+
+function updateEssay(el){
+  essayState.text = el.value;
+  const words = el.value.trim().split(/\s+/).filter(w=>w.length>0).length;
+  essayState.words = words;
+  const counter = document.getElementById('word-counter');
+  if(counter) counter.textContent = `${words} palavras ${words<200?'(mín. recomendado: 200)':words>400?'(atenção ao limite)':'✅'}`;
+}
+
+function toggleCheck(i){
+  essayState.checklist[i] = !essayState.checklist[i];
+  const box = document.getElementById(`checkb-${i}`);
+  if(box){ box.textContent = essayState.checklist[i]?'✓':''; box.className = `check-box ${essayState.checklist[i]?'checked':''}`; }
+}
+
+function submitEssay(){
+  clearInterval(essayState.timerInterval);
+  if(!essayState.text.trim() || essayState.words < 50){
+    alert('Escreva sua redação antes de entregar! (mínimo 50 palavras)');
+    return;
+  }
+  const checks = Object.values(essayState.checklist).filter(Boolean).length;
+  const totalChecks = 8;
+  const checkPct = Math.round(checks/totalChecks*100);
+  const wordScore = Math.min(100, Math.max(0, (essayState.words-100)/3));
+  const estimatedScore = Math.round((checkPct*0.6 + wordScore*0.4)*0.4); // out of 40
+  
+  addXP(150);
+  checkAchievement('essay_done');
+  STATE.essayHistory.push({date:new Date().toLocaleDateString('pt-BR'),theme:essayState.theme?.title,score:estimatedScore,words:essayState.words});
+  saveState();
+  
+  document.getElementById('essay-content').innerHTML = `
+    <div style="padding:20px;text-align:center">
+      <div style="font-size:50px;margin-bottom:12px">📄</div>
+      <div style="font-size:20px;font-weight:800;color:var(--green-neon);margin-bottom:8px">REDAÇÃO ENTREGUE!</div>
+      <div class="xp-gain">+150 XP</div>
+      
+      <div class="card card-gold" style="margin:16px 0;text-align:left">
+        <div style="font-size:12px;font-weight:700;color:var(--gold);margin-bottom:10px">📊 AVALIAÇÃO ESTIMADA</div>
+        <div style="font-size:28px;font-weight:900;color:var(--white);margin-bottom:4px">${estimatedScore}/40 pontos</div>
+        <div style="font-size:12px;color:var(--white-dim);margin-bottom:12px">⚠️ Nota estimada por critérios automáticos — não oficial</div>
+        <div>
+          <div style="font-size:13px;margin-bottom:6px">✅ Checklist: ${checks}/${totalChecks} critérios (${checkPct}%)</div>
+          <div style="font-size:13px;margin-bottom:6px">📝 Palavras: ${essayState.words}</div>
+          <div style="font-size:13px">⏱ Tempo: ${Math.floor(essayState.timer/60)}min ${essayState.timer%60}s</div>
+        </div>
+      </div>
+      
+      ${checkPct<75?`<div class="risk-alert">💡 Para melhorar: revise o checklist e aplique mais conectivos e repertório.</div>`:''}
+      
+      <button class="btn-primary" onclick="renderEssay()" style="margin-bottom:10px">📝 NOVA REDAÇÃO</button>
+      <button class="btn-primary btn-outline" onclick="showScreen('dashboard')">🏠 VOLTAR À BASE</button>
+    </div>
+  `;
+}
+
+// ============================================================
+// PROFILE
+// ============================================================
+function renderProfile(){
+  const lv = getLevelInfo(STATE.xp);
+  const nextLv = getNextLevel(STATE.xp);
+  const xpPct = nextLv.xp>lv.xp ? Math.round((STATE.xp-lv.xp)/(nextLv.xp-lv.xp)*100) : 100;
+  const totalPct = pct(STATE.questionsCorrect, STATE.questionsAnswered);
+  
+  document.getElementById('profile-content').innerHTML = `
+    <div class="profile-wrap">
+      <div class="profile-hero">
+        <div class="avatar">${STATE.name[0]}</div>
+        <div style="font-size:20px;font-weight:800;margin-bottom:4px">${STATE.name}</div>
+        <div style="font-size:13px;color:var(--gold);font-weight:700;margin-bottom:8px">LV ${lv.level} — ${lv.name}</div>
+        <div class="xp-bar-wrap"><div class="xp-bar" style="width:${xpPct}%"></div></div>
+        <div style="font-size:11px;color:var(--white-dim);margin-top:4px">${STATE.xp} XP · ${xpPct}% para LV ${nextLv.level}</div>
+      </div>
+      
+      <div class="stat-row" style="margin:0 0 16px">
+        <div class="stat-item"><div class="stat-val">${STATE.questionsAnswered}</div><div class="stat-lbl">Questões</div></div>
+        <div class="stat-item"><div class="stat-val">${totalPct}%</div><div class="stat-lbl">Acertos</div></div>
+        <div class="stat-item"><div class="stat-val">${STATE.streakDays}</div><div class="stat-lbl">Sequência</div></div>
+        <div class="stat-item"><div class="stat-val">${STATE.achievements.length}</div><div class="stat-lbl">Conquistas</div></div>
+      </div>
+      
+      <div class="section-label">Conquistas</div>
+      <div class="conquests-grid" style="margin:0 0 16px">
+        ${ACHIEVEMENTS.map(a=>{
+          const earned = STATE.achievements.includes(a.id);
+          return `<div class="conquest ${earned?'earned':''}" title="${a.desc}">
+            <div class="conquest-icon">${a.icon}</div>
+            <div class="conquest-name">${a.name}</div>
+          </div>`;
+        }).join('')}
+      </div>
+      
+      <div class="section-label">Histórico de Simulados</div>
+      ${STATE.simuladoHistory.length===0?`<div style="padding:16px;color:var(--white-dim);font-size:13px">Nenhum simulado realizado ainda.</div>`:
+        `<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px">
+          ${STATE.simuladoHistory.slice(-5).reverse().map(s=>`
+            <div class="card" style="margin:0">
+              <div style="display:flex;justify-content:space-between"><span style="color:var(--white-dim);font-size:12px">${s.date}</span><span class="${s.total>=50?'pct-ok':'pct-fail'}" style="font-size:16px;font-weight:800">${s.total}%</span></div>
+            </div>
+          `).join('')}
+        </div>`}
+      
+      <div class="section-label">Configurações</div>
+      <div class="card" style="margin:0">
+        <div style="font-size:13px;color:var(--white-dim);margin-bottom:12px">Nome do jogador</div>
+        <input id="name-input" type="text" value="${STATE.name}" style="width:100%;background:#0a0f0a;border:1px solid #3a4a3a;border-radius:8px;color:var(--white);padding:10px;font-size:14px;margin-bottom:10px;font-family:inherit" />
+        <button class="btn-primary" style="font-size:13px;padding:10px" onclick="updateName()">SALVAR NOME</button>
+      </div>
+    </div>
+  `;
+}
+
+function updateName(){
+  const input = document.getElementById('name-input');
+  if(input && input.value.trim()){
+    STATE.name = input.value.trim();
+    saveState();
+    renderProfile();
+  }
+}
+
+// ============================================================
+// LIBRARY
+// ============================================================
+function renderLibrary(){
+  document.getElementById('library-content').innerHTML = `
+    <div class="lib-wrap">
+      ${Object.entries(TOPICS_LIBRARY).map(([disc,topics])=>`
+        <div class="lib-section">
+          <div class="lib-title">${disc}</div>
+          ${topics.map((t,i)=>`<div class="lib-topic" onclick="showTopicDetail('${disc}',${i})">
+            <div class="lib-topic-title">${t.name}</div>
+            <div class="lib-topic-desc">${t.short}</div>
+          </div>`).join('')}
+        </div>
+      `).join('')}
+      
+      <div class="section-label">Resumo Rápido — Regras de Prova</div>
+      <div class="card" style="margin:0">
+        <div style="font-size:13px;color:var(--white);line-height:1.8">
+          <div>📋 <b style="color:var(--gold)">Total:</b> 80 questões objetivas + Redação (40 pts)</div>
+          <div>✅ <b style="color:var(--gold)">Aprovação geral:</b> mínimo 50% (40 questões certas)</div>
+          <div>⚠️ <b style="color:var(--gold)">Mínimo por disciplina:</b> 30% (6 de 20)</div>
+          <div>📚 <b style="color:var(--gold)">Disciplinas:</b> Português, RLM, Geografia, História (20 cada)</div>
+          <div>🚨 <b style="color:var(--gold)">Atenção:</b> abaixo de 30% em qualquer disciplina = REPROVADO</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function showTopicDetail(disc, idx){
+  const topic = TOPICS_LIBRARY[disc]?.[idx];
+  if(!topic) return;
+  document.getElementById('topic-detail-title').textContent = topic.name;
+  document.getElementById('topic-detail-content').innerHTML = `
+    <div class="lib-wrap">
+      <div class="card card-green" style="margin-bottom:12px">
+        <div style="font-size:12px;font-weight:700;color:var(--green-neon);text-transform:uppercase;margin-bottom:8px">📖 Explicação</div>
+        <p style="font-size:14px;color:var(--white);line-height:1.6">${topic.exp}</p>
+      </div>
+      <div class="card" style="margin-bottom:12px">
+        <div style="font-size:12px;font-weight:700;color:var(--blue-light);text-transform:uppercase;margin-bottom:8px">💡 Exemplo</div>
+        <p class="example" style="font-size:14px;font-style:italic;color:var(--blue-light)">${topic.example}</p>
+      </div>
+      <div class="card" style="border-color:var(--warning);margin-bottom:12px">
+        <div style="font-size:12px;font-weight:700;color:var(--warning);text-transform:uppercase;margin-bottom:8px">⚠️ Pegadinha</div>
+        <p class="trap" style="font-size:14px;color:var(--warning)">${topic.trap}</p>
+      </div>
+      <button class="btn-primary" onclick="startMode('discipline','${disc}')">▶ TREINAR ${disc.toUpperCase()}</button>
+    </div>
+  `;
+  showScreen('topic-detail');
+}
+
+// ============================================================
+// ADMIN
+// ============================================================
+function renderAdmin(){
+  document.getElementById('admin-content').innerHTML = `
+    <div class="admin-wrap">
+      <div class="card card-gold" style="margin-bottom:16px">
+        <div style="font-size:13px;font-weight:700;color:var(--gold);margin-bottom:12px">⚙️ Painel de Controle</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <button class="btn-primary btn-outline" style="font-size:12px;padding:10px" onclick="exportProgress()">📤 Exportar</button>
+          <button class="btn-primary btn-danger" style="font-size:12px;padding:10px" onclick="resetProgress()">🗑️ Resetar</button>
+        </div>
+      </div>
+      
+      <div class="section-label">Estatísticas</div>
+      <div class="card" style="margin-bottom:16px">
+        <div style="font-size:13px;color:var(--white);line-height:1.8">
+          <div>Total de questões no banco: ${QUESTIONS.length}</div>
+          <div>Questões respondidas: ${STATE.questionsAnswered}</div>
+          <div>Erros registrados: ${Object.keys(STATE.errors).length}</div>
+          <div>Conquistas: ${STATE.achievements.length}/${ACHIEVEMENTS.length}</div>
+          <div>Simulados realizados: ${STATE.simuladoHistory.length}</div>
+          <div>Redações entregues: ${STATE.essayHistory.length}</div>
+        </div>
+      </div>
+      
+      <div class="section-label">Adicionar XP (teste)</div>
+      <div class="card" style="margin-bottom:16px">
+        <input id="xp-add" type="number" class="admin-input" placeholder="Quantidade de XP" value="100" />
+        <button class="btn-primary" style="font-size:13px;padding:10px" onclick="addXPAdmin()">+ ADICIONAR XP</button>
+      </div>
+      
+      <div class="section-label">Dados do estado</div>
+      <div class="card">
+        <textarea class="admin-input admin-textarea" readonly style="font-size:11px;font-family:monospace">${JSON.stringify(STATE, null, 2)}</textarea>
+      </div>
+    </div>
+  `;
+}
+
+function exportProgress(){
+  const json = JSON.stringify(STATE, null, 2);
+  const blob = new Blob([json], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'pmes2026_progresso.json';
+  a.click();
+}
+
+function resetProgress(){
+  if(confirm('Resetar TODO o progresso? Esta ação não pode ser desfeita.')){
+    localStorage.removeItem('pmes2026_state');
+    STATE = loadState();
+    showScreen('dashboard');
+  }
+}
+
+function addXPAdmin(){
+  const val = parseInt(document.getElementById('xp-add')?.value||0);
+  if(val>0){ addXP(val); renderAdmin(); }
+}
+
+// ============================================================
+// INIT
+// ============================================================
+updateDailyStreak();
+renderDashboard();
+</script>
+</body>
+</html>
